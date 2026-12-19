@@ -68,21 +68,32 @@ docker compose run --rm extrator lote /dados/entrada --saida /dados/saida --isol
 O contêiner roda sem rede, com sistema de arquivos só de leitura, sem privilégios e com limite de
 memória (veja `docker-compose.yml`).
 
-### Segunda leitura com IA (opcional)
+### Segunda leitura com IA (opcional): Claude ou Gemini
 
-A leitura com o Claude é uma **segunda opinião**, não a fonte principal. Por padrão ela entra só nas
+A leitura com IA é uma **segunda opinião**, não a fonte principal. Por padrão ela entra só nas
 páginas em que o motor teve dúvida (nenhum item, valor sem dono ou OCR com baixa confiança), e as duas
-leituras são reconciliadas: quando discordam, o item vai para conferência.
+leituras são reconciliadas: quando discordam, o item vai para conferência. Dá para usar o Claude
+(Anthropic) ou o Gemini (Google AI Studio, que tem cota gratuita).
 
 ```bash
-pip install -e ".[llm]"
-ant auth login            # ou defina ANTHROPIC_API_KEY no .env (veja .env.example)
-pdf-intel extrair tabela.pdf --saida saida/ --ia
+cp .env.example .env      # e preencha GEMINI_API_KEY ou ANTHROPIC_API_KEY
+pdf-intel extrair tabela.pdf --saida saida/ --ia gemini    # ou --ia claude
+pdf-intel comparar tabela.pdf --ia gemini                  # as duas leituras em todas as páginas, lado a lado
+python benchmarks/evaluate.py --splits real --ia gemini --name gemini_real   # mede contra o gabarito
 ```
 
-> Estado atual: o caminho com IA tem testes com um cliente falso (contrato, recusa, JSON inválido,
-> erros transitórios, injeção de instruções), mas **ainda não foi medido contra a API real**, porque
-> o ambiente de desenvolvimento não tinha credencial. Os números acima são todos sem IA.
+O `pdf-intel` lê o `.env` da pasta em que o comando roda; o que já estiver no ambiente vale mais.
+A chave nunca vai para o log nem para o repositório.
+
+> Estado atual: o caminho com IA tem testes com clientes falsos (contrato, recusa, bloqueio, JSON
+> inválido, erros transitórios, chave inválida, injeção de instruções). A chamada ao Gemini foi
+> conferida até a autenticação da API (formato aceito, chave de teste recusada), mas **nenhuma das
+> duas IAs foi medida com uma chave válida**. Os números acima são todos sem IA.
+>
+> No plano gratuito do Google AI Studio, o Google pode usar o conteúdo enviado para melhorar os
+> produtos dele, e pessoas podem revisá-lo. Use só com documentos que podem sair da empresa.
+
+Roteiro para demonstrar ao vivo: [docs/DEMO.md](docs/DEMO.md).
 
 ## Configuração
 
@@ -101,7 +112,7 @@ Chaves desconhecidas e valores fora da faixa são recusados na carga (código de
 
 ```bash
 python benchmarks/generate_dataset.py      # 36 PDFs sintéticos com gabarito (determinístico)
-pytest -q                                  # 130 testes: unidade, integração, regressão, segurança
+pytest -q                                  # 153 testes: unidade, integração, regressão, segurança
 ruff format --check . && ruff check . && mypy
 python benchmarks/evaluate.py --name local --comparar benchmarks/reports/final.json
 ```
@@ -120,6 +131,7 @@ conjunto, tipo de documento e complexidade. Com `--comparar`, falha se alguma m�
 | [DECISIONS.md](docs/DECISIONS.md) | decisões técnicas e por quê |
 | [TESTING.md](docs/TESTING.md) | estratégia de testes, metodologia do benchmark e resultados |
 | [SECURITY.md](docs/SECURITY.md) | modelo de ameaça e defesas |
+| [DEMO.md](docs/DEMO.md) | roteiro para demonstrar ao vivo, com plano B sem internet |
 | [DIAGNOSTICO.md](docs/DIAGNOSTICO.md) | diagnóstico do protótipo que deu origem a este projeto |
 
 ## Limitações conhecidas

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pdf-intelligence"
-version = "0.1.0"
+version = "0.2.0"
 description = "Extração de tabelas de preço de PDFs sem layout fixo, com saída padronizada e rastreável"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,6 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 llm = ["anthropic>=0.70"]
+gemini = ["google-genai>=1.30"]
 dev = [
     "pytest>=8",
     "ruff>=0.6",
@@ -27,6 +28,7 @@ dev = [
     "reportlab>=4.0",
     "pip-audit>=2.7",
     "anthropic>=0.70",
+    "google-genai>=1.30",
 ]
 
 [project.scripts]

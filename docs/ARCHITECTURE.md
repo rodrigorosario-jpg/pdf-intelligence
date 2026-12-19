@@ -30,11 +30,11 @@ flowchart LR
 |---|---|---|
 | 1. Ingestão | `ingestion/validation.py`, `ingestion/reader.py` | confere extensão, assinatura `%PDF-`, tamanho, páginas, caminho; abre o PDF; extrai palavras com posição, detecta texto riscado e páginas giradas |
 | 2. Classificação | `classification/pages.py` | decide o tipo da página: texto nativo, digitalizada, mista, texto quebrado (glifos sem Unicode) ou vazia |
-| 3. Extração | `extraction/` | transforma palavras em linhas com papel (produto, código, variação, preço). `ocr.py` para imagem, `regions.py` separa colunas de página, `layout_reader.py` orquestra, `table_reader.py` e `list_reader.py` leem tabela e lista, `llm.py` é a segunda leitura |
+| 3. Extração | `extraction/` | transforma palavras em linhas com papel (produto, código, variação, preço). `ocr.py` para imagem, `regions.py` separa colunas de página, `layout_reader.py` orquestra, `table_reader.py` e `list_reader.py` leem tabela e lista, `llm.py` (Claude, com o prompt e o formato comuns) e `gemini.py` são a segunda leitura |
 | 4. Interpretação | `interpretation/` | herda o nome do produto em linhas de continuação (`identity.py`), aplica erratas, promoções e itens fora de linha (`adjustments.py`), lê metadados do documento (`metadata.py`), reconcilia leitura geométrica e IA (`reconcile.py`) |
 | 5. Normalização | `normalization/` | preço em `Decimal` com detecção do formato (`1.234,56`, `1,234.56`, `R$ 1234`), datas, texto, montagem do item do contrato |
 | 6. Validação | `validation/rules.py` | preço fora da curva na linha e no documento, confiança do OCR, duplicados, item sem identidade; decide `valid` ou `needs_review` |
-| 7. Saída | `output/writers.py` | JSON, planilha (sem fórmulas: todo texto é gravado como texto) e JSON Schema |
+| 7. Saída | `output/writers.py`, `output/report.py` | JSON, planilha (sem fórmulas: todo texto é gravado como texto), JSON Schema e o relatório de comparação entre as leituras |
 | Núcleo | `core/` | contrato (`contract.py`), configuração (`config.py`), erros (`errors.py`), logs estruturados (`observability.py`) |
 | Orquestração | `pipeline.py`, `isolation.py`, `main.py` | encadeia as camadas, trata erro por página e por documento, isola cada PDF num processo com limites |
 
@@ -86,7 +86,8 @@ class MessagesClient(Protocol):  # extraction/llm.py: o pedaço do SDK que usamo
 | reconhecer um nome de coluna novo ("Valor Unit.") | acrescente em `vocabulary.toml`, seção `[price]`; nenhum código muda |
 | outro idioma | um `vocabulary.toml` novo, passado com `--vocabulario` |
 | outro motor de OCR | implemente `OcrEngine` e passe para o `Pipeline` |
-| outro modelo ou provedor de IA | troque `llm.model` na configuração, ou implemente `PageReader` |
+| outro modelo | troque `llm.model` (Claude) ou `llm.gemini_model` (Gemini) na configuração |
+| outro provedor de IA | um módulo como `extraction/gemini.py`: monta o pedido, traduz os erros e devolve `LlmPage`; `to_extraction` e a reconciliação são reaproveitados. Depois, um valor novo em `LlmProvider` |
 | uma regra de validação nova | uma função em `validation/rules.py` que recebe os itens e anexa `Issue`s, chamada em `validate` (o `finalize` decide o status) |
 | outro formato de saída | um escritor em `output/writers.py` que recebe `ExtractionResult` |
 

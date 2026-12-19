@@ -167,11 +167,17 @@ def group(scores: list[DocScore], attr: str) -> dict[str, dict[str, Any]]:
 # ----------------------------------------------------------------------------- motores
 
 
-def run_new(pdf: Path) -> list[dict[str, Any]]:
-    from pdf_intelligence.core.config import load_settings
+def run_new(pdf: Path, provider: str | None = None) -> list[dict[str, Any]]:
+    from pdf_intelligence.core.config import LlmMode, LlmProvider, load_settings
     from pdf_intelligence.pipeline import build_pipeline
 
-    result = build_pipeline(load_settings()).process(pdf)
+    settings = load_settings()
+    if provider:  # leitura com IA em todas as páginas, para medir a IA contra o gabarito
+        llm = settings.llm.model_copy(
+            update={"enabled": True, "provider": LlmProvider(provider), "mode": LlmMode.ALWAYS}
+        )
+        settings = settings.model_copy(update={"llm": llm})
+    result = build_pipeline(settings).process(pdf)
     out = []
     for it in result.items:
         out.append(
@@ -338,10 +344,19 @@ def main() -> None:
     parser.add_argument("--baseline-repo", type=Path)
     parser.add_argument("--splits", default="dev,real,holdout,holdout2")
     parser.add_argument("--name", default=None)
+    parser.add_argument(
+        "--ia", choices=["claude", "gemini"], help="liga a leitura com IA em todas as páginas (custa cota)"
+    )
     parser.add_argument("--saida", type=Path, default=REPORTS, help="pasta dos relatórios")
     parser.add_argument("--comparar", type=Path, help="relatório JSON de referência; falha se piorar")
     args = parser.parse_args()
-    engine = run_new if args.engine == "new" else make_baseline(args.baseline_repo)
+    if args.engine == "new":
+        provider = args.ia
+
+        def engine(pdf: Path) -> list[dict[str, Any]]:
+            return run_new(pdf, provider)
+    else:
+        engine = make_baseline(args.baseline_repo)
     scores = evaluate(engine, set(args.splits.split(",")))
     name = args.name or args.engine
     out: Path = args.saida

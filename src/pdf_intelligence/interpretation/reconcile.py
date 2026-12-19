@@ -40,6 +40,20 @@ def _keys(rows: list[RawRow]) -> list[Key]:
     return keys
 
 
+def _loose_key(key: Key, pending: dict[Key, list[RawRow]]) -> Key:
+    """Mesmo produto, variações em que uma contém a outra (ex.: a IA pôs "Preço" como variação).
+
+    Só vale se houver exatamente um candidato; com dois ou mais, não dá para saber qual é.
+    """
+    name, values = key
+    candidates = [
+        other
+        for other, rows in pending.items()
+        if rows and other[0] == name and (other[1] <= values or values <= other[1])
+    ]
+    return candidates[0] if len(candidates) == 1 else key
+
+
 def reconcile(
     layout: PageExtraction, llm: PageExtraction, locale: NumberLocale, vocab: Vocabulary
 ) -> list[RawRow]:
@@ -54,7 +68,7 @@ def reconcile(
         pending.setdefault(key, []).append(row)
     merged: list[RawRow] = []
     for key, row in zip(_keys(layout.rows), layout.rows, strict=True):
-        twins = pending.get(key)
+        twins = pending.get(key) or pending.get(_loose_key(key, pending))
         if not twins:
             merged.append(
                 _with_issue(row, IssueCode.SINGLE_EXTRACTOR_ONLY, "Só a leitura por layout achou este item")

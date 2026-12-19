@@ -113,3 +113,21 @@ usa a biblioteca.
 
 O próximo passo para uma medida de generalização confiável é um conjunto de tabelas reais de
 fornecedores, com gabarito feito por uma pessoa, que nenhum código tenha visto.
+
+## D13. Gemini como segundo provedor
+
+**Contexto.** A pessoa responsável tem uma chave gratuita do Google AI Studio e precisa demonstrar o
+protótipo com IA.
+
+**Decisão.** `extraction/gemini.py`, com o mesmo prompt de sistema, o mesmo modelo de resposta
+(`LlmPage`) e a mesma conversão (`to_extraction`) do Claude. Escolha por `--ia gemini` ou
+`llm.provider = "gemini"`. Modelo padrão `gemini-3.8-flash` (tem cota gratuita); troca por
+`llm.gemini_model`.
+
+**Detalhes que só apareceram ao chamar a API.** O esquema convertido pelo SDK (`response_schema`)
+leva `additional_properties`, que a API recusa (HTTP 400); por isso o pedido usa
+`response_json_schema` com o JSON Schema do Pydantic. E o SDK fecha a conexão se só `client.models`
+for guardado; o adaptador guarda o `Client`.
+
+**Custo.** Duas integrações para manter. No plano gratuito, o conteúdo pode ser usado pelo Google,
+então serve para demonstração e para PDFs fictícios, não para tabelas reais de fornecedor.

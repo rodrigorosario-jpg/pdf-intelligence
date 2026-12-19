@@ -18,7 +18,7 @@ Cada campo extraído é um `FieldValue`:
 | `origin` | enum | `extracted`, `normalized`, `inferred` ou `not_found` (abaixo) |
 | `confidence` | 0–1 ou `null` | confiança do OCR ou da IA; `null` quando o texto veio do próprio PDF |
 | `source.page` | inteiro | página (começa em 1) |
-| `source.extractor` | texto | quem leu: `layout:table`, `layout:list`, `llm`, `metadata` ou `notes` (errata e notas de rodapé). A página diz em `pages[].extractors` se houve OCR |
+| `source.extractor` | texto | quem leu: `layout:table`, `layout:list`, `llm:claude`, `llm:gemini`, `metadata` ou `notes` (errata e notas de rodapé). A página diz em `pages[].extractors` se houve OCR |
 | `source.bbox` | 4 números ou `null` | caixa no PDF (x0, topo, x1, base, em pontos) |
 | `source.evidence` | texto ≤ 300 | trecho que sustenta o valor |
 

@@ -3,6 +3,27 @@
 Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões em [SemVer](https://semver.org/lang/pt-BR/).
 O contrato de dados tem versão própria (`contract_version`), ver [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
 
+## [0.2.0] - 2026-12-19
+
+### Adicionado
+- Segunda leitura com o Gemini (Google AI Studio): `--ia gemini` ou `llm.provider = "gemini"`.
+- `--ia` aceita o provedor (`claude` ou `gemini`); sem valor, usa o da configuração.
+- Comando `pdf-intel comparar`: lê todas as páginas com layout e com IA e mostra, página a página,
+  onde concordam, divergem ou só uma achou o item.
+- Leitura do arquivo `.env` da pasta atual, sem sobrescrever o ambiente e sem registrar valores.
+- `benchmarks/evaluate.py --ia` mede a leitura com IA contra o gabarito.
+- Roteiro de demonstração (`docs/DEMO.md`).
+
+### Alterado
+- O extrator da IA passou a se chamar `llm:claude` ou `llm:gemini` na origem dos campos.
+- A reconciliação casa um item quando o produto é o mesmo e uma lista de variações contém a outra
+  (a IA às vezes repete o rótulo da coluna de preço como variação), desde que haja um só candidato.
+- O processo isolado (`--isolar`) recebe a configuração já com as escolhas da linha de comando.
+- Chave de IA inválida ou sem permissão para o documento com erro de configuração (código 2).
+
+### Removido
+- `llm.pages_per_call`, que não era usado (a IA lê sempre uma página por chamada).
+
 ## [0.1.0] - 2026-12-19
 
 Primeira versão, que substitui o protótipo do case.

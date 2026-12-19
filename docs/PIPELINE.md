@@ -20,7 +20,7 @@ sequenceDiagram
         end
         P->>L: read(palavras)
         L-->>P: linhas, valores sem dono, metadados
-        opt dúvida e --ia
+        opt dúvida e --ia (claude ou gemini)
             P->>P: segunda leitura com IA + reconciliação
         end
     end
@@ -134,5 +134,6 @@ de baixa confiança são descartados, menos os que têm cara de preço.
 | arquivo inválido, grande demais, criptografado | `InvalidDocumentError`/`LimitExceededError`; o documento vira `FailedDocument`, o lote segue |
 | uma página falha no OCR | aviso `page_failed` naquela página; as outras seguem |
 | IA com erro transitório (429, 5xx, rede) | o SDK tenta de novo com espera exponencial, no máximo `llm.max_retries` vezes; esgotou, vira `TransientLlmError` e a página fica com a leitura geométrica e um aviso `page_failed` |
+| chave da IA ausente, inválida ou sem permissão | `ConfigurationError`: o documento para com uma mensagem clara (código de saída 2), em vez de falhar página por página |
 | IA recusa, corta por tamanho ou devolve JSON inválido | `LlmError` sem nova tentativa (não é transitório); a página fica com a leitura geométrica e um aviso `page_failed` |
 | processo isolado estoura memória ou prazo | o processo é morto; o documento vira `FailedDocument` com o motivo |

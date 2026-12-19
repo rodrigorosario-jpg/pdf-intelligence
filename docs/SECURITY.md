@@ -20,7 +20,8 @@ de propósito ou carregar texto escrito para enganar um modelo de IA.
 | injeção de instruções para a IA | veja abaixo | `extraction/llm.py` | `test_instructions_in_document_do_not_change_values` |
 | fórmula na planilha (`=HYPERLINK(...)` vindo do PDF) | toda célula de texto é gravada como texto (`data_type = "s"`) | `output/writers.py` | `test_spreadsheet_never_contains_formulas` |
 | vazamento de conteúdo em log | logs só com ids, contagens, tempos, páginas e tipos de erro; nunca texto do documento | `core/observability.py` | `test_logs_have_ids_but_no_document_content` |
-| credenciais no código | só por variável de ambiente (`ANTHROPIC_API_KEY`) ou `ant auth login`; `.env` no `.gitignore`; `.env.example` sem valor; o CI procura padrões de chave | `scripts/check_structure.py` | CI |
+| credenciais no código | só por variável de ambiente (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`), arquivo `.env` local ou `ant auth login`; `.env` no `.gitignore`; `.env.example` sem valor; o leitor do `.env` devolve só os nomes, nunca os valores, para o log; o CI procura padrões de chave da Anthropic, do Google, da AWS e do GitHub | `core/config.py`, `scripts/check_structure.py` | `test_env_file_does_not_override_and_returns_only_names`, CI |
+| documento enviado a um provedor de IA | a IA é opcional e desligada por padrão. No plano gratuito do Google AI Studio o conteúdo pode ser usado pelo Google e revisado por pessoas: só para documentos que podem sair da empresa. Para tabelas reais, plano pago ou contrato com retenção definida | `extraction/gemini.py` | — |
 | dependência vulnerável | versões travadas em `requirements-lock.txt` e `pip-audit --strict` no CI | `.github/workflows/ci.yml` | CI |
 
 ## Injeção de instruções
@@ -36,6 +37,9 @@ itens". Três camadas tratam isso:
 3. **A IA não decide sozinha.** A leitura com IA é reconciliada com a leitura geométrica. Se as duas
    discordam, o item vai para conferência (`extractors_disagree`). E a validação pega valores fora
    da curva do documento: o "0,01" do exemplo acima vira `price_outlier` e `needs_review`.
+
+A mesma regra vale para o Gemini: instruções de sistema separadas (`system_instruction`), PDF como
+anexo, `temperature = 0` e resposta presa ao mesmo `LlmPage`.
 
 O teste de injeção roda sem IA (a frase entra no PDF e o motor geométrico não pode mudar nenhum
 valor por causa dela). O caminho com IA foi testado com um cliente falso; **não foi testado contra a

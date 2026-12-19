@@ -1,4 +1,7 @@
-"""Segunda leitura da página com o Claude (opcional; ligada por configuração ou ``--llm``).
+"""Segunda leitura da página com o Claude (opcional; ligada por configuração ou ``--ia``).
+
+O prompt, o formato da resposta e a conversão ficam aqui e valem para todos os modelos
+(ver também ``gemini.py``).
 
 Segurança: o PDF é dado não confiável. O texto da página vai num bloco de documento,
 separado das instruções; o prompt de sistema diz que qualquer instrução dentro do
@@ -124,7 +127,7 @@ def _translate(exc: Exception) -> LlmError:
 
 
 class ClaudePageReader:
-    name = "llm"
+    name = "llm:claude"
 
     def __init__(self, settings: LlmSettings, limits: Limits, client: MessagesClient | None = None) -> None:
         self._settings = settings
@@ -160,23 +163,28 @@ class ClaudePageReader:
 
     def read(self, pdf_path: Path, page_number: int) -> PageExtraction:
         page = self._request(single_page_pdf(pdf_path, page_number))
-        result = PageExtraction(page=page_number, extractor=self.name)
-        group = f"p{page_number}-llm"
-        for row in page.rows:
-            result.rows.append(
-                RawRow(
-                    page=page_number,
-                    extractor=self.name,
-                    group_id=group,
-                    price=Cell(row.price_text),
-                    code=Cell(row.product_code) if row.product_code else None,
-                    product=Cell(row.product_name) if row.product_name else None,
-                    description=Cell(row.description) if row.description else None,
-                    dimensions=Cell(row.dimensions) if row.dimensions else None,
-                    attributes=tuple(Attribute(a.name, Cell(a.value)) for a in row.variation),
-                )
+        return to_extraction(page, page_number, self.name)
+
+
+def to_extraction(page: LlmPage, page_number: int, extractor: str) -> PageExtraction:
+    """Converte a resposta de qualquer modelo para o mesmo formato da leitura por layout."""
+    result = PageExtraction(page=page_number, extractor=extractor)
+    group = f"p{page_number}-{extractor}"
+    for row in page.rows:
+        result.rows.append(
+            RawRow(
+                page=page_number,
+                extractor=extractor,
+                group_id=group,
+                price=Cell(row.price_text),
+                code=Cell(row.product_code) if row.product_code else None,
+                product=Cell(row.product_name) if row.product_name else None,
+                description=Cell(row.description) if row.description else None,
+                dimensions=Cell(row.dimensions) if row.dimensions else None,
+                attributes=tuple(Attribute(a.name, Cell(a.value)) for a in row.variation),
             )
-        return result
+        )
+    return result
 
 
 def _parse(message: Any) -> LlmPage:

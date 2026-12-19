@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import tomllib
+from collections.abc import MutableMapping
 from enum import StrEnum
 from pathlib import Path
 
@@ -48,14 +49,20 @@ class LlmMode(StrEnum):
     ALWAYS = "always"  # todas as páginas: duas leituras independentes, comparadas item a item
 
 
+class LlmProvider(StrEnum):
+    CLAUDE = "claude"
+    GEMINI = "gemini"
+
+
 class LlmSettings(_Frozen):
     enabled: bool = False
+    provider: LlmProvider = LlmProvider.CLAUDE
     mode: LlmMode = LlmMode.FALLBACK
     model: str = "claude-opus-5-5"
+    gemini_model: str = "gemini-3.8-flash"
     effort: str = "high"
     max_output_tokens: int = Field(32_000, gt=0)
     max_retries: int = Field(3, ge=0, le=5)
-    pages_per_call: int = Field(1, ge=1, le=20)
 
 
 class Vocabulary(_Frozen):
@@ -91,6 +98,27 @@ def _apply_env_overrides(data: dict[str, object], environ: dict[str, str]) -> No
         target = data.setdefault(section, {})
         if isinstance(target, dict):
             target[name] = value
+
+
+def load_env_file(path: Path, environ: MutableMapping[str, str] | None = None) -> list[str]:
+    """Lê um arquivo ``.env`` simples (CHAVE=valor) sem sobrescrever o que já está no ambiente.
+
+    Devolve só os nomes carregados, nunca os valores, para poderem ir ao log.
+    """
+    target = os.environ if environ is None else environ
+    if not path.is_file():
+        return []
+    loaded = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        key, sep, value = line.strip().partition("=")
+        key = key.removeprefix("export ").strip()
+        if not sep or not key or key.startswith("#") or key in target:
+            continue
+        value = value.strip().strip('"').strip("'")
+        if value:
+            target[key] = value
+            loaded.append(key)
+    return loaded
 
 
 def load_settings(

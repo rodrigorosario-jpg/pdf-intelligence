@@ -12,7 +12,7 @@ import os
 from multiprocessing.connection import Connection
 from pathlib import Path
 
-from .core.config import Settings, load_settings
+from .core.config import Settings
 from .core.contract import ExtractionResult, FailedDocument
 from .core.errors import PdfIntelligenceError
 from .core.observability import configure_logging
@@ -34,9 +34,7 @@ def _child(
     conn: Connection,
     path: Path,
     base_dir: Path | None,
-    config_file: Path | None,
-    vocabulary_file: Path | None,
-    use_llm: bool | None,
+    settings: Settings,
     run_id: str,
     log_level: str,
 ) -> None:
@@ -46,9 +44,8 @@ def _child(
     # vários documentos em paralelo: cada tesseract usa uma thread só, senão eles disputam a CPU
     os.environ.setdefault("OMP_THREAD_LIMIT", "1")
     try:
-        settings = load_settings(config_file, vocabulary_file)
         _limit_memory(settings.limits.max_memory_mb)
-        result = build_pipeline(settings, use_llm).process(path, base_dir, run_id)
+        result = build_pipeline(settings).process(path, base_dir, run_id)
         conn.send(("ok", result.model_dump_json()))
     except PdfIntelligenceError as exc:
         conn.send(("error", type(exc).__name__, str(exc)[:300]))
@@ -63,16 +60,14 @@ def run_isolated(
     settings: Settings,
     run_id: str,
     base_dir: Path | None = None,
-    config_file: Path | None = None,
-    vocabulary_file: Path | None = None,
-    use_llm: bool | None = None,
     log_level: str = "INFO",
 ) -> ExtractionResult | FailedDocument:
+    """Processa um PDF num processo filho; a configuração (já com as escolhas da CLI) vai junto."""
     ctx = multiprocessing.get_context("spawn")
     parent, child = ctx.Pipe(duplex=False)
     proc = ctx.Process(
         target=_child,
-        args=(child, path, base_dir, config_file, vocabulary_file, use_llm, run_id, log_level),
+        args=(child, path, base_dir, settings, run_id, log_level),
         daemon=True,
     )
     proc.start()

@@ -1,6 +1,6 @@
 # Testes e benchmark
 
-## Testes automatizados (130)
+## Testes automatizados (153)
 
 ```bash
 python benchmarks/generate_dataset.py   # os testes de integração usam o conjunto sintético
@@ -11,7 +11,7 @@ pytest -q -m "not slow"                 # sem os de desempenho
 
 | pasta | o que cobre |
 |---|---|
-| `tests/unit` | leitura de preço em vários formatos, datas, texto, tokens e geometria, contrato e configuração, leitores de tabela e lista, interpretação (herança, errata, promoção), regras de validação, leitura com IA e reconciliação com cliente falso (recusa, corte por tamanho, JSON inválido, erro transitório) |
+| `tests/unit` | leitura de preço em vários formatos, datas, texto, tokens e geometria, contrato e configuração, leitores de tabela e lista, interpretação (herança, errata, promoção), regras de validação, leitura com IA (Claude e Gemini) e reconciliação com cliente falso (recusa, bloqueio, corte por tamanho, JSON inválido, erro transitório, chave inválida), opções da linha de comando, arquivo `.env` e relatório de comparação |
 | `tests/integration` | layouts sintéticos de desenvolvimento (cada um tem de sair exato), linha de comando, JSON e planilha, lote com arquivo ruim (com e sem isolamento), desempenho |
 | `tests/regression` | a amostra real: exatamente 105 itens, cada armadilha conferida, errata com o impresso em `raw`, metadados, nenhum valor sem dono |
 | `tests/security` | arquivos não confiáveis (não PDF, extensão, vazio, grande, muitas páginas, criptografado, truncado, link simbólico, fora da pasta, bomba de pixels), injeção de instruções, logs sem conteúdo |
@@ -97,7 +97,7 @@ corrigir o que essas rodadas mostraram e não são medida cega. Ver [DECISIONS.m
 
 - 36 dos 37 documentos são sintéticos, gerados pelo mesmo código. Um gerador tende a ter vícios que
   o motor aprende sem querer. A medida que falta é um lote de tabelas reais de fornecedores.
-- O caminho com IA não entrou no benchmark (sem credencial).
+- O caminho com IA não entrou no benchmark (sem credencial). Para medir: `python benchmarks/evaluate.py --splits real --ia gemini --name gemini_real` (a IA roda em todas as páginas; o conjunto inteiro pode passar da cota gratuita).
 - O tempo foi medido numa máquina de desenvolvimento, com um processo.
 
 ## Portões de qualidade (CI)

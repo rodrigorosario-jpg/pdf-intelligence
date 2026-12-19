@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Protocol
 
 from .classification.pages import classify_page, needs_ocr
-from .core.config import LlmMode, Settings
+from .core.config import LlmMode, LlmProvider, Settings
 from .core.contract import (
     DocumentInfo,
     ExtractionResult,
@@ -43,6 +43,7 @@ from .interpretation.metadata import PageText, extract_metadata
 from .interpretation.reconcile import reconcile
 from .normalization.items import build_item
 from .normalization.money import NumberLocale, detect_locale
+from .output.report import LLM_FAILURE
 from .validation.rules import validate
 
 UNRESOLVED_REASON = "Valor com formato de preço que não foi ligado a nenhum item"
@@ -141,9 +142,7 @@ class Pipeline:
                 extractors.append(self._llm.name)
             except LlmError as exc:
                 issues.append(
-                    _page_issue(
-                        IssueCode.PAGE_FAILED, Severity.WARNING, f"Leitura por IA falhou: {exc}", page.number
-                    )
+                    _page_issue(IssueCode.PAGE_FAILED, Severity.WARNING, f"{LLM_FAILURE}: {exc}", page.number)
                 )
                 log_event("llm_failed", logging.WARNING, page=page.number, error_type=type(exc).__name__)
         if needs_ocr(kind) and not extraction.rows and not (llm_result and llm_result.rows):
@@ -309,7 +308,7 @@ def _dedupe(cells: list[Cell]) -> list[Cell]:
 
 
 def build_pipeline(settings: Settings, use_llm: bool | None = None) -> Pipeline:
-    """Monta o pipeline com as implementações padrão (tesseract e Claude)."""
+    """Monta o pipeline com as implementações padrão (tesseract e o modelo configurado)."""
     try:
         ocr: OcrEngine | None = TesseractOcr(settings.ocr, settings.limits)
     except ConfigurationError:
@@ -317,7 +316,15 @@ def build_pipeline(settings: Settings, use_llm: bool | None = None) -> Pipeline:
         ocr = None
     llm: PageReader | None = None
     if settings.llm.enabled if use_llm is None else use_llm:
-        from .extraction.llm import ClaudePageReader
-
-        llm = ClaudePageReader(settings.llm, settings.limits)
+        llm = _llm_reader(settings)
     return Pipeline(settings, LayoutReader(settings.vocabulary), ocr, llm)
+
+
+def _llm_reader(settings: Settings) -> PageReader:
+    if settings.llm.provider is LlmProvider.GEMINI:
+        from .extraction.gemini import GeminiPageReader
+
+        return GeminiPageReader(settings.llm, settings.limits)
+    from .extraction.llm import ClaudePageReader
+
+    return ClaudePageReader(settings.llm, settings.limits)

@@ -42,9 +42,10 @@ REQUIRED = (
 SECRET_PATTERNS = (
     re.compile(r"sk-ant-[A-Za-z0-9_\-]{20,}"),
     re.compile(r"AKIA[0-9A-Z]{16}"),
+    re.compile(r"AIza[0-9A-Za-z_\-]{35}"),  # chave de API do Google
     re.compile(r"gh[pousr]_[A-Za-z0-9]{30,}"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-    re.compile(r"(?im)^[ \t]*ANTHROPIC_API_KEY[ \t]*=[ \t]*[^\s#]+"),
+    re.compile(r"(?im)^[ \t]*(?:ANTHROPIC|GEMINI|GOOGLE)_API_KEY[ \t]*=[ \t]*[^\s#]+"),
 )
 
 TEXT_SUFFIXES = {".py", ".md", ".toml", ".yml", ".yaml", ".json", ".txt", ".cfg", ".ini", ".example", ""}
