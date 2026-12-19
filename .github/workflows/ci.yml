@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualidade:
+    name: Qualidade (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+
+      - name: Tesseract (OCR em português)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-por
+
+      - name: Instalar dependências travadas
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-lock.txt
+          pip install --no-deps -e .
+
+      - name: Estrutura e segredos
+        run: python scripts/check_structure.py
+
+      - name: Formatação
+        run: ruff format --check .
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Tipagem
+        run: mypy
+
+      - name: Gerar o conjunto sintético
+        run: python benchmarks/generate_dataset.py
+
+      - name: Testes de unidade
+        run: pytest -q tests/unit
+
+      - name: Testes de integração e regressão
+        run: pytest -q tests/integration tests/regression
+
+      - name: Testes de segurança
+        run: pytest -q tests/security
+
+      - name: Contrato de dados em dia
+        run: |
+          pdf-intel esquema --saida /tmp/schema.json
+          python -c "import json,sys; a=json.load(open('/tmp/schema.json')); b=json.load(open('docs/schema/extraction_result.schema.json')); sys.exit(a!=b)"
+
+  dependencias:
+    name: Segurança das dependências
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pip-audit
+      - run: pip-audit -r requirements-lock.txt --strict
+
+  benchmark:
+    name: Benchmark sem regressão
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: qualidade
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-por
+      - run: |
+          pip install -r requirements-lock.txt
+          pip install --no-deps -e .
+      - run: python benchmarks/generate_dataset.py
+      - name: Avaliar e comparar com o relatório versionado
+        run: python benchmarks/evaluate.py --saida /tmp/ci_bench --comparar benchmarks/reports/final.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark
+          path: /tmp/ci_bench*
+
+  imagem:
+    name: Imagem Docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: qualidade
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t pdf-intelligence:ci .
+      - name: Extrair a amostra real dentro do contêiner, sem rede
+        run: |
+          mkdir -p saida && chmod 777 saida
+          docker run --rm --network none --read-only --tmpfs /tmp \
+            -v "$PWD/benchmarks/datasets/real:/dados/entrada:ro" -v "$PWD/saida:/dados/saida" \
+            pdf-intelligence:ci extrair /dados/entrada/real_tabela_exemplo.pdf --saida /dados/saida
+          test -s saida/real_tabela_exemplo.json

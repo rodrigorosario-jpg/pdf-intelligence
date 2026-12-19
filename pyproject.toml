@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdf-intelligence"
+version = "0.1.0"
+description = "Extração de tabelas de preço de PDFs sem layout fixo, com saída padronizada e rastreável"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "pdfplumber>=0.11,<0.12",
+    "pypdfium2>=4.30",
+    "pytesseract>=0.3.10",
+    "pillow>=10.3",
+    "pydantic>=2.7,<3",
+    "openpyxl>=3.1,<4",
+]
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.70"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "reportlab>=4.0",
+    "pip-audit>=2.7",
+    "anthropic>=0.70",
+]
+
+[project.scripts]
+pdf-intel = "pdf_intelligence.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pdf_intelligence = ["py.typed", "defaults/*.toml"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests", "benchmarks", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C90", "N", "RUF", "S", "BLE", "PTH"]
+ignore = ["RUF001", "RUF002", "RUF003", "S603", "S607"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S108", "PTH"]
+"benchmarks/**" = ["S311", "C901"]
+
+[tool.mypy]
+python_version = "3.12"  # stubs do numpy (via Pillow) exigem 3.12; a sintaxe 3.11 é garantida pelo ruff (target py311)
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["pdfplumber.*", "pypdfium2.*", "pytesseract.*", "openpyxl.*", "reportlab.*", "pdfminer.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: testes mais demorados (benchmark completo)",
+]

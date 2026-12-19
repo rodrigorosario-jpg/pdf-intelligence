@@ -1,0 +1,31 @@
+# Vocabulário usado para interpretar cabeçalhos e notas. É DADO, não código:
+# um fornecedor com outro jeito de escrever entra aqui, sem mudar o programa.
+# Comparação sem acento e sem diferença de maiúsculas.
+
+[columns]
+code = ["codigo", "cod", "cod.", "ref", "ref.", "referencia", "sku", "modelo nº"]
+# "item" é produto em inglês; quando a coluna só tem códigos, o conteúdo decide que é código
+product = ["produto", "descricao", "descrição", "nome", "artigo", "item", "item description", "product", "description"]
+dimensions = ["medidas", "medidas (cm)", "dimensoes", "dimensões", "tamanho (cm)", "dimensions", "l x p x a"]
+price = ["preco", "preço", "valor", "preco unitario", "valor unitario", "price", "unit price", "r$"]
+# Colunas de observação: vão para a descrição do item, não para a variação.
+# Coluna de texto à direita de todos os preços também é tratada como observação.
+notes = ["obs", "obs.", "observacao", "observação", "observacoes", "observações", "prazo", "notes", "remarks"]
+# Colunas numéricas que NÃO são preço do produto (não viram linha de preço)
+not_price = ["ipi", "ipi %", "%", "desconto", "desc.", "qtd", "quantidade", "peso", "peso (kg)", "estoque", "cubagem", "m3"]
+
+[availability]
+on_request = ["sob consulta", "consulte", "a consultar", "on request", "sob pedido"]
+unavailable = ["—", "–", "-", "--", "n/d", "nd", "indisponivel", "indisponível", "nao disponivel", "não disponível", "x"]
+
+[notes]
+correction_headings = ["correcoes", "correções", "errata", "retificacao", "retificação", "alteracoes desta edicao"]
+discontinued = ["sai de linha", "fora de linha", "descontinuado", "descontinuada", "ultimas unidades"]
+returns_to = ["volta a valer", "passa a valer", "retorna a"]
+promotion = ["promocao", "promoção", "oferta", "preco promocional"]
+
+[metadata]
+effective_date = ["vigencia a partir de", "vigência a partir de", "valida a partir de", "válida a partir de", "a partir de", "vigencia"]
+table_number = ["tabela de precos n", "tabela de preços nº", "tabela nº", "tabela n."]
+replaces = ["substitui a tabela"]
+conditions_heading = ["condicoes gerais", "condições gerais", "condicoes comerciais", "condições comerciais"]

@@ -1,0 +1,711 @@
+{
+  "$defs": {
+    "Availability": {
+      "enum": [
+        "priced",
+        "on_request",
+        "unavailable",
+        "unreadable"
+      ],
+      "title": "Availability",
+      "type": "string"
+    },
+    "DocumentInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "description": "Primeiros 16 caracteres do SHA-256 do arquivo",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "file_name": {
+          "title": "File Name",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "page_count": {
+          "title": "Page Count",
+          "type": "integer"
+        },
+        "supplier": {
+          "$ref": "#/$defs/FieldValue_str_"
+        },
+        "table_number": {
+          "$ref": "#/$defs/FieldValue_str_"
+        },
+        "effective_date": {
+          "$ref": "#/$defs/FieldValue_date_"
+        },
+        "conditions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "document_id",
+        "file_name",
+        "sha256",
+        "page_count",
+        "supplier",
+        "table_number",
+        "effective_date"
+      ],
+      "title": "DocumentInfo",
+      "type": "object"
+    },
+    "FieldValue_Decimal_": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "raw": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Texto como estava no documento",
+          "title": "Raw"
+        },
+        "origin": {
+          "$ref": "#/$defs/Origin"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "title": "FieldValue[Decimal]",
+      "type": "object"
+    },
+    "FieldValue_date_": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "raw": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Texto como estava no documento",
+          "title": "Raw"
+        },
+        "origin": {
+          "$ref": "#/$defs/Origin"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "title": "FieldValue[date]",
+      "type": "object"
+    },
+    "FieldValue_str_": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "raw": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Texto como estava no documento",
+          "title": "Raw"
+        },
+        "origin": {
+          "$ref": "#/$defs/Origin"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "title": "FieldValue[str]",
+      "type": "object"
+    },
+    "Issue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/IssueCode"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "title": "Issue",
+      "type": "object"
+    },
+    "IssueCode": {
+      "enum": [
+        "price_outlier",
+        "price_ambiguous_format",
+        "price_without_cents",
+        "price_unreadable",
+        "low_ocr_confidence",
+        "correction_applied",
+        "correction_not_matched",
+        "promotion",
+        "discontinued",
+        "duplicate_item",
+        "extractors_disagree",
+        "single_extractor_only",
+        "change_vs_previous",
+        "inherited_product",
+        "unassigned_value",
+        "page_failed",
+        "page_without_items",
+        "invalid_date"
+      ],
+      "title": "IssueCode",
+      "type": "string"
+    },
+    "Metrics": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "title": "Items",
+          "type": "integer"
+        },
+        "valid": {
+          "title": "Valid",
+          "type": "integer"
+        },
+        "needs_review": {
+          "title": "Needs Review",
+          "type": "integer"
+        },
+        "without_price": {
+          "title": "Without Price",
+          "type": "integer"
+        },
+        "unresolved_values": {
+          "title": "Unresolved Values",
+          "type": "integer"
+        },
+        "duration_ms": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Duration Ms",
+          "type": "object"
+        }
+      },
+      "required": [
+        "items",
+        "valid",
+        "needs_review",
+        "without_price",
+        "unresolved_values",
+        "duration_ms"
+      ],
+      "title": "Metrics",
+      "type": "object"
+    },
+    "Origin": {
+      "enum": [
+        "extracted",
+        "normalized",
+        "inferred",
+        "not_found"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "PageKind": {
+      "enum": [
+        "native_text",
+        "scanned",
+        "mixed",
+        "broken_text",
+        "empty"
+      ],
+      "title": "PageKind",
+      "type": "string"
+    },
+    "PageReport": {
+      "additionalProperties": false,
+      "properties": {
+        "number": {
+          "title": "Number",
+          "type": "integer"
+        },
+        "kind": {
+          "$ref": "#/$defs/PageKind"
+        },
+        "extractors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Extractors",
+          "type": "array"
+        },
+        "items": {
+          "title": "Items",
+          "type": "integer"
+        },
+        "duration_ms": {
+          "title": "Duration Ms",
+          "type": "number"
+        }
+      },
+      "required": [
+        "number",
+        "kind",
+        "extractors",
+        "items",
+        "duration_ms"
+      ],
+      "title": "PageReport",
+      "type": "object"
+    },
+    "PriceItem": {
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        },
+        "product_code": {
+          "$ref": "#/$defs/FieldValue_str_"
+        },
+        "product_name": {
+          "$ref": "#/$defs/FieldValue_str_"
+        },
+        "product_description": {
+          "$ref": "#/$defs/FieldValue_str_"
+        },
+        "variation": {
+          "items": {
+            "$ref": "#/$defs/VariationAttribute"
+          },
+          "title": "Variation",
+          "type": "array"
+        },
+        "variation_label": {
+          "description": "Variações juntas, para leitura humana",
+          "title": "Variation Label",
+          "type": "string"
+        },
+        "dimensions": {
+          "$ref": "#/$defs/FieldValue_str_"
+        },
+        "price": {
+          "$ref": "#/$defs/FieldValue_Decimal_"
+        },
+        "currency": {
+          "default": "BRL",
+          "title": "Currency",
+          "type": "string"
+        },
+        "availability": {
+          "$ref": "#/$defs/Availability"
+        },
+        "valid_from": {
+          "$ref": "#/$defs/FieldValue_date_"
+        },
+        "valid_until": {
+          "$ref": "#/$defs/FieldValue_date_"
+        },
+        "validation_status": {
+          "$ref": "#/$defs/ValidationStatus"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "item_id",
+        "product_code",
+        "product_name",
+        "product_description",
+        "variation",
+        "variation_label",
+        "dimensions",
+        "price",
+        "availability",
+        "valid_from",
+        "valid_until",
+        "validation_status"
+      ],
+      "title": "PriceItem",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "info",
+        "warning",
+        "error"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "extractor": {
+          "title": "Extractor",
+          "type": "string"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "x0, top, x1, bottom em pontos do PDF",
+          "title": "Bbox"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence"
+        }
+      },
+      "required": [
+        "page",
+        "extractor"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "UnresolvedValue": {
+      "additionalProperties": false,
+      "description": "Valor com cara de preço que nenhuma linha usou: em vez de sumir, vira pendência.",
+      "properties": {
+        "text": {
+          "maxLength": 200,
+          "title": "Text",
+          "type": "string"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bbox"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "page",
+        "reason"
+      ],
+      "title": "UnresolvedValue",
+      "type": "object"
+    },
+    "ValidationStatus": {
+      "enum": [
+        "valid",
+        "needs_review"
+      ],
+      "title": "ValidationStatus",
+      "type": "string"
+    },
+    "VariationAttribute": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Nome da dimensão, como no documento (ex.: 'Grade 2', 'Acabamento')",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/FieldValue_str_"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "VariationAttribute",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {
+      "default": "1.0.0",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "document": {
+      "$ref": "#/$defs/DocumentInfo"
+    },
+    "pages": {
+      "items": {
+        "$ref": "#/$defs/PageReport"
+      },
+      "title": "Pages",
+      "type": "array"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/PriceItem"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "unresolved": {
+      "items": {
+        "$ref": "#/$defs/UnresolvedValue"
+      },
+      "title": "Unresolved",
+      "type": "array"
+    },
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/Issue"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "metrics": {
+      "$ref": "#/$defs/Metrics"
+    }
+  },
+  "required": [
+    "run_id",
+    "generated_at",
+    "document",
+    "pages",
+    "items",
+    "unresolved",
+    "issues",
+    "metrics"
+  ],
+  "title": "ExtractionResult",
+  "type": "object"
+}

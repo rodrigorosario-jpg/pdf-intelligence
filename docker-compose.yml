@@ -1,0 +1,21 @@
+# Uso: coloque os PDFs em ./entrada e rode
+#   docker compose run --rm extrator lote /dados/entrada --saida /dados/saida --isolar
+services:
+  extrator:
+    build: .
+    image: pdf-intelligence:local
+    volumes:
+      - ./entrada:/dados/entrada:ro
+      - ./saida:/dados/saida
+    env_file:
+      - path: .env
+        required: false
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 3g
+    pids_limit: 128
+    network_mode: none  # sem rede; para usar a leitura com IA (--ia), remova esta linha

@@ -1,0 +1,33 @@
+# Configuração padrão. Cada chave pode ser sobrescrita por variável de ambiente
+# PDFI_<SECAO>__<CHAVE> (ex.: PDFI_LIMITS__MAX_PAGES=50) ou por outro arquivo com --config.
+
+[limits]
+max_file_bytes = 52428800      # 50 MB
+max_pages = 300
+ocr_timeout_seconds = 60
+llm_timeout_seconds = 180
+max_render_pixels = 40000000   # ~ A4 a 600 dpi; acima disso a página é recusada
+max_document_seconds = 600     # modo isolado (--isolar): um processo por documento, morto se passar disso
+max_memory_mb = 2048           # modo isolado: limite de memória do processo filho (Linux)
+
+[ocr]
+language = "por"
+dpi = 300
+denoise = true               # leitura ruim? tenta de novo com filtro de mediana 3x3 (ver docs/DECISIONS.md)
+denoise_below_confidence = 0.75  # "leitura ruim" = confiança média do OCR abaixo disso
+min_word_confidence = 0.25   # palavra do OCR abaixo disso (e sem formato de preço) é descartada como ruído
+
+[validation]
+# Calibrados no benchmark (ver benchmarks/reports). Mudou? Rode o benchmark de novo.
+ocr_min_confidence = 0.50     # calibrado: pega 12 de 16 erros de OCR mandando 10% dos certos à conferência
+outlier_ratio = 3.0          # preço fora de [mediana/3, mediana*3] da mesma linha de produto
+document_outlier_ratio = 50.0  # preço fora de [mediana/50, mediana*50] do documento inteiro
+
+[llm]
+enabled = false
+mode = "fallback"           # fallback: só páginas sem itens ou com dúvida; always: todas (custa mais)
+model = "claude-opus-5-5"
+effort = "high"
+max_output_tokens = 32000
+max_retries = 3
+pages_per_call = 1
