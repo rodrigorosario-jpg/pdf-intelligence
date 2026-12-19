@@ -51,7 +51,7 @@ Com 326 itens lidos por OCR (16 errados), olhar só a confiança do preço pegav
 | 0,90 | 16/16 | 148/310 (48%) |
 
 Escolhido 0,50: pega 75% dos erros com 10% de trabalho extra. Os 4 erros restantes são pegos por
-outras regras (preço fora da curva), por isso o erro silencioso fica em zero. Relatório:
+outras regras do item: o erro silencioso medido é zero. Relatório:
 `benchmarks/reports/calibracao_ocr.md` (`python benchmarks/calibrate_ocr.py`).
 
 ## D6. Filtro de ruído no OCR só quando a leitura é ruim
