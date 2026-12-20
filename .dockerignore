@@ -1,0 +1,11 @@
+# Contexto mínimo: o Dockerfile copia só o lock, os metadados e src/.
+*
+!requirements-runtime.txt
+!pyproject.toml
+!README.md
+!LICENSE
+!NOTICE
+!AVALIACAO.md
+!src/
+src/**/__pycache__
+src/*.egg-info

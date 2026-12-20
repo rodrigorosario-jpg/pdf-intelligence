@@ -46,10 +46,6 @@ def is_value(chunk: Chunk, availability: Availability) -> bool:
     return looks_like_money(chunk.text) or availability.is_marker(chunk.text)
 
 
-def has_money(line: Line) -> bool:
-    return any(looks_like_money(c.text) for c in line.chunks)
-
-
 def _is_money_word(words: tuple[Word, ...], i: int) -> int:
     """Quantas palavras a partir de ``i`` formam um valor (0 se não formam)."""
     w = words[i].text

@@ -284,17 +284,7 @@ class TableReader:
             else _text_columns_by_alignment(rows, unit, self._availability)
         )
         body = lines[top + (1 if header_idx is not None else 0) :]
-        anchors = [
-            ln
-            for ln in body
-            if any(is_value(c, self._availability) for c in ln.chunks)
-            and any(
-                looks_like_money(c.text) or _nearest_value_column(c, values, unit)
-                for c in ln.chunks
-                if is_value(c, self._availability)
-            )
-        ]
-        bands, leftover = _bands(body, anchors, unit)
+        bands, leftover = _bands(body, self._anchors(body, values, unit), unit)
         cells = [self._split_band(b, text_cols, values, unit) for b in bands]
         for col in text_cols:
             col.cells = [next((c.text for c in by_col.get(id(col), [])), "") for by_col, _, _ in cells]
@@ -307,6 +297,18 @@ class TableReader:
             struck = next((c for c in stray if c.struck), None)
             result.rows.extend(self._make_rows(by_col, by_value, struck, text_cols, values, page, group_id))
         return result
+
+    def _anchors(self, body: list[Line], values: list[Column], unit: float) -> list[Line]:
+        """Linhas que abrem uma faixa: têm um valor que é preço ou que cai numa coluna de valores."""
+        return [
+            ln
+            for ln in body
+            if any(
+                looks_like_money(c.text) or _nearest_value_column(c, values, unit)
+                for c in ln.chunks
+                if is_value(c, self._availability)
+            )
+        ]
 
     def _split_band(
         self, band: _Band, text_cols: list[Column], values: list[Column], unit: float
@@ -338,25 +340,7 @@ class TableReader:
         page: int,
         group_id: str,
     ) -> list[RawRow]:
-        identity: list[Chunk] = []
-        notes: list[Chunk] = []
-        dims: Chunk | None = None
-        attributes: list[Attribute] = []
-        for col in text_cols:
-            chunks = by_col.get(id(col), [])
-            if col.role in (Role.CODE, Role.PRODUCT):
-                identity.extend(chunks)
-            elif col.role is Role.DIMENSIONS and chunks:
-                dims = chunks[0]
-            elif col.role is Role.NOTE and chunks:
-                notes.extend(chunks)
-            elif chunks and col.role is not Role.NOT_PRICE:
-                attributes.append(
-                    Attribute(
-                        col.label or "Variação",
-                        Cell(" ".join(c.text for c in chunks), chunks[0].bbox, chunks[0].confidence),
-                    )
-                )
+        identity, notes, dims, attributes = _by_role(by_col, text_cols)
         code, product, description = _identity(identity)
         if notes:
             text = " ".join(c.text for c in notes)
@@ -370,13 +354,10 @@ class TableReader:
             )
         attributes, marker = _strip_markers(attributes, marker)
         prices = [v for v in values if v.role is Role.PRICE and id(v) in by_value]
+        several_prices = len(prices) > 1 or sum(1 for x in values if x.role is Role.PRICE) > 1
         rows = []
         for v in prices:
-            extra = (
-                (Attribute(v.group or "Coluna de preço", Cell(v.label)),)
-                if len(prices) > 1 or len([x for x in values if x.role is Role.PRICE]) > 1
-                else ()
-            )
+            extra = (Attribute(v.group or "Coluna de preço", Cell(v.label)),) if several_prices else ()
             rows.append(
                 RawRow(
                     page=page,
@@ -394,6 +375,29 @@ class TableReader:
                 )
             )
         return rows
+
+
+def _by_role(
+    by_col: dict[int, list[Chunk]], text_cols: list[Column]
+) -> tuple[list[Chunk], list[Chunk], Chunk | None, list[Attribute]]:
+    """Distribui os pedaços da faixa por papel: identidade, notas, medidas e variações."""
+    identity: list[Chunk] = []
+    notes: list[Chunk] = []
+    dims: Chunk | None = None
+    attributes: list[Attribute] = []
+    for col in text_cols:
+        chunks = by_col.get(id(col), [])
+        if col.role in (Role.CODE, Role.PRODUCT):
+            identity.extend(chunks)
+        elif col.role is Role.DIMENSIONS and chunks:
+            dims = chunks[0]
+        elif col.role is Role.NOTE and chunks:
+            notes.extend(chunks)
+        elif chunks and col.role is not Role.NOT_PRICE:
+            first = chunks[0]
+            text = " ".join(c.text for c in chunks)
+            attributes.append(Attribute(col.label or "Variação", Cell(text, first.bbox, first.confidence)))
+    return identity, notes, dims, attributes
 
 
 def _has_code_and_name(chunks: list[Chunk]) -> bool:

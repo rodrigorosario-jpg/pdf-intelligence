@@ -17,7 +17,7 @@ de propósito ou carregar texto escrito para enganar um modelo de IA.
 | esgotamento de memória ou travamento do parser/OCR | `--isolar`: um processo por PDF (`spawn`), `RLIMIT_AS` = `limits.max_memory_mb`, prazo `limits.max_document_seconds`, processo morto ao estourar | `isolation.py` | `test_batch_continues_after_a_bad_file` (com e sem isolamento) |
 | fluxos comprimidos que crescem demais (zip bomb) | o processo isolado tem teto de memória e de tempo; o limite de pixels cobre imagens | idem | coberto pelos limites acima |
 | conteúdo executável (JavaScript, anexos, formulários) | o motor só lê texto, posições e a imagem renderizada. Não extrai anexos, não roda JavaScript e não abre links. pdfplumber e pdfium não executam scripts de PDF | — | — |
-| injeção de instruções para a IA | veja abaixo | `extraction/llm.py` | `test_instructions_in_document_do_not_change_values` |
+| injeção de instruções para a IA | veja abaixo | `extraction/llm.py`, `claude.py`, `gemini.py` | `test_instructions_in_document_do_not_change_values` |
 | fórmula na planilha (`=HYPERLINK(...)` vindo do PDF) | toda célula de texto é gravada como texto (`data_type = "s"`) | `output/writers.py` | `test_spreadsheet_never_contains_formulas` |
 | vazamento de conteúdo em log | logs só com ids, contagens, tempos, páginas e tipos de erro; nunca texto do documento | `core/observability.py` | `test_logs_have_ids_but_no_document_content` |
 | credenciais no código | só por variável de ambiente (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`), arquivo `.env` local ou `ant auth login`; `.env` no `.gitignore`; `.env.example` sem valor; o leitor do `.env` devolve só os nomes, nunca os valores, para o log; o CI procura padrões de chave da Anthropic, do Google, da AWS e do GitHub | `core/config.py`, `scripts/check_structure.py` | `test_env_file_does_not_override_and_returns_only_names`, CI |
@@ -50,6 +50,10 @@ API real** (sem credencial no ambiente de desenvolvimento).
 `docker-compose.yml` roda o extrator sem rede (`network_mode: none`), com sistema de arquivos só
 de leitura, `/tmp` em memória, sem capacidades do Linux, `no-new-privileges`, usuário sem privilégio
 (uid 10001), teto de memória e de processos. A pasta de entrada é montada só para leitura.
+O `.env` só entra no serviço `extrator-ia`, o único com rede; o serviço sem rede não recebe as chaves.
+A imagem não tem `pip` nem ferramentas de desenvolvimento, e o CI a varre com o Trivy (falha em
+vulnerabilidade alta ou crítica que já tenha correção). O `.dockerignore` deixa no contexto de build só
+o que o Dockerfile copia, então `.env`, `.git` e a pasta de amostras privadas nunca chegam ao Docker.
 
 ## Limites
 

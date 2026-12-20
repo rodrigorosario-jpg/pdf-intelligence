@@ -13,7 +13,8 @@ import pytest
 from pdf_intelligence.core.config import Settings
 from pdf_intelligence.core.contract import IssueCode
 from pdf_intelligence.core.errors import LlmError, TransientLlmError
-from pdf_intelligence.extraction.llm import SYSTEM_PROMPT, ClaudePageReader, LlmPage, _translate
+from pdf_intelligence.extraction.claude import ClaudePageReader, _translate
+from pdf_intelligence.extraction.llm import SYSTEM_PROMPT, LlmPage
 from pdf_intelligence.extraction.rows import Attribute, Cell, PageExtraction, RawRow
 from pdf_intelligence.interpretation.reconcile import reconcile
 from pdf_intelligence.normalization.money import NumberLocale

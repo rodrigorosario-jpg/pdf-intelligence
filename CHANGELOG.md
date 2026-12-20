@@ -3,6 +3,30 @@
 Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões em [SemVer](https://semver.org/lang/pt-BR/).
 O contrato de dados tem versão própria (`contract_version`), ver [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
 
+## [0.3.1] - 2026-12-20
+
+Auditoria de contêiner e de código. O resultado da extração é idêntico ao da 0.3.0 nos 37 documentos.
+
+### Alterado
+- Dockerfile em dois estágios, com a base fixada por digest. A imagem não leva ferramentas de
+  desenvolvimento, código-fonte nem o `pip` (dependências de 297 MB para 165 MB).
+- Lock próprio da imagem (`requirements-runtime.txt`), com hashes; o CI confere se bate com o lock de
+  desenvolvimento.
+- `docker-compose.yml`: serviço `extrator` sem rede e sem chaves; serviço `extrator-ia`, com rede, é o
+  único que lê o `.env`. `/tmp` com teto de 512 MB.
+- A leitura com o Claude foi para `extraction/claude.py`; `extraction/llm.py` ficou só com o que vale
+  para qualquer modelo (prompt, esquema da resposta, conversão), e o Gemini não depende mais do
+  módulo do Claude.
+- `pipeline.py` e `table_reader.py`: funções longas divididas em partes com nome (sem mudar regra).
+
+### Adicionado
+- `.dockerignore` no modelo de lista permitida.
+- No CI: conferência do usuário sem privilégios, da ausência do `pip` e varredura da imagem com o Trivy.
+
+### Removido
+- Código sem uso: `tokens.has_money` e `writers.FORMULA_PREFIXES` (a proteção contra fórmula na
+  planilha continua, pelo tipo de célula texto, e tem teste).
+
 ## [0.3.0] - 2026-12-20
 
 ### Alterado

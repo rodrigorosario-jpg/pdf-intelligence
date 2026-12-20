@@ -5,7 +5,8 @@
 Roda no CI e localmente (`python scripts/check_structure.py`). Sai com código 1
 se faltar arquivo obrigatório, se houver `.env` real versionável, se algum
 arquivo de texto tiver cara de credencial, se a licença ou o cabeçalho de
-licença dos arquivos Python faltar, ou se algum PDF estiver versionável.
+licença dos arquivos Python faltar, se algum PDF estiver versionável ou se o
+lock da imagem divergir do lock de desenvolvimento.
 """
 
 from __future__ import annotations
@@ -22,6 +23,8 @@ REQUIRED = (
     "CHANGELOG.md",
     "pyproject.toml",
     "requirements-lock.txt",
+    "requirements-runtime.txt",
+    ".dockerignore",
     ".env.example",
     ".gitignore",
     "Dockerfile",
@@ -85,6 +88,22 @@ def license_problems() -> list[str]:
     return [f"LICENSE sem a linha {line!r}" for line in (LICENSE_TITLE, LICENSE_NOTICE) if line not in text]
 
 
+PIN = re.compile(r"^([A-Za-z0-9_.\-]+)==([^\s;\\]+)", re.MULTILINE)
+
+
+def lock_drift() -> list[str]:
+    """O lock da imagem (com hashes) tem de usar as mesmas versões do lock de desenvolvimento."""
+    full, runtime = ROOT / "requirements-lock.txt", ROOT / "requirements-runtime.txt"
+    if not (full.is_file() and runtime.is_file()):
+        return []
+    pinned = {name.lower(): version for name, version in PIN.findall(full.read_text(encoding="utf-8"))}
+    return [
+        f"requirements-runtime.txt: {name}=={version}, mas o lock tem {pinned.get(name.lower())}"
+        for name, version in PIN.findall(runtime.read_text(encoding="utf-8"))
+        if pinned.get(name.lower()) != version
+    ]
+
+
 def header_problem(path: Path, rel: str) -> str | None:
     lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
     if lines and lines[0].startswith("#!"):
@@ -97,6 +116,7 @@ def header_problem(path: Path, rel: str) -> str | None:
 def main() -> int:
     problems: list[str] = [f"falta {name}" for name in REQUIRED if not (ROOT / name).is_file()]
     problems += license_problems()
+    problems += lock_drift()
     files = tracked_files()
     for path in files:
         rel = path.relative_to(ROOT).as_posix()

@@ -27,6 +27,7 @@ from .core.contract import (
     Metrics,
     PageKind,
     PageReport,
+    PriceItem,
     Severity,
     UnresolvedValue,
     ValidationStatus,
@@ -93,7 +94,6 @@ class Pipeline:
         self._ocr = ocr
         self._llm = llm
 
-    # ------------------------------------------------------------------ páginas
     def _words(
         self, file: VerifiedFile, page: PageData, kind: PageKind, issues: list[Issue]
     ) -> tuple[list[Word], list[str]]:
@@ -175,7 +175,6 @@ class Pipeline:
         )
         return _PageOutcome(extraction, report, issues, llm_result)
 
-    # --------------------------------------------------------------- documento
     def process(
         self, path: Path, base_dir: Path | None = None, run_id: str | None = None
     ) -> ExtractionResult:
@@ -234,11 +233,7 @@ class Pipeline:
             ],
             vocab,
         )
-        unresolved = [
-            UnresolvedValue(text=c.text[:200], page=o.extraction.page, bbox=c.bbox, reason=UNRESOLVED_REASON)
-            for o in outcomes
-            for c in _dedupe(o.extraction.unresolved)
-        ]
+        unresolved = _unresolved(outcomes)
         issues = [i for o in outcomes for i in o.issues] + report.issues
         if unresolved:
             issues.append(
@@ -267,17 +262,9 @@ class Pipeline:
             items=items,
             unresolved=unresolved,
             issues=issues,
-            metrics=Metrics(
-                items=len(items),
-                valid=sum(1 for i in items if i.validation_status is ValidationStatus.VALID),
-                needs_review=sum(1 for i in items if i.validation_status is ValidationStatus.NEEDS_REVIEW),
-                without_price=sum(1 for i in items if i.price.value is None),
-                unresolved_values=len(unresolved),
-                duration_ms=dict(timer.durations_ms),
-            ),
+            metrics=_metrics(items, unresolved, timer),
         )
 
-    # -------------------------------------------------------------------- lote
     def process_batch(self, paths: list[Path], base_dir: Path | None = None) -> BatchResult:
         """Um documento com problema vira ``FailedDocument``; o lote continua."""
         run = new_run_id()
@@ -297,6 +284,25 @@ class Pipeline:
                         )
                     )
         return batch
+
+
+def _unresolved(outcomes: list[_PageOutcome]) -> list[UnresolvedValue]:
+    return [
+        UnresolvedValue(text=c.text[:200], page=o.extraction.page, bbox=c.bbox, reason=UNRESOLVED_REASON)
+        for o in outcomes
+        for c in _dedupe(o.extraction.unresolved)
+    ]
+
+
+def _metrics(items: list[PriceItem], unresolved: list[UnresolvedValue], timer: StageTimer) -> Metrics:
+    return Metrics(
+        items=len(items),
+        valid=sum(1 for i in items if i.validation_status is ValidationStatus.VALID),
+        needs_review=sum(1 for i in items if i.validation_status is ValidationStatus.NEEDS_REVIEW),
+        without_price=sum(1 for i in items if i.price.value is None),
+        unresolved_values=len(unresolved),
+        duration_ms=dict(timer.durations_ms),
+    )
 
 
 def _dedupe(cells: list[Cell]) -> list[Cell]:
@@ -327,6 +333,6 @@ def _llm_reader(settings: Settings) -> PageReader:
         from .extraction.gemini import GeminiPageReader
 
         return GeminiPageReader(settings.llm, settings.limits)
-    from .extraction.llm import ClaudePageReader
+    from .extraction.claude import ClaudePageReader
 
     return ClaudePageReader(settings.llm, settings.limits)

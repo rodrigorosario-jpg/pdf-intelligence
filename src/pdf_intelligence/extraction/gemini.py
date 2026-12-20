@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Rodrigo Rosario
 """Segunda leitura da página com o Gemini (Google AI Studio), no lugar do Claude.
 
-Mesmas regras de ``llm.py``: o PDF vai como dado, separado das instruções de sistema; a
+Mesmas regras de ``llm.py``, as mesmas do Claude: o PDF vai como dado, separado das instruções de sistema; a
 resposta precisa caber no mesmo modelo fechado (``LlmPage``); o modelo só copia o preço
 como impresso e a conversão é feita pelo nosso código.
 
@@ -16,11 +16,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Protocol
 
-from pydantic import ValidationError
-
 from ..core.config import Limits, LlmSettings
 from ..core.errors import ConfigurationError, LlmError, TransientLlmError
-from .llm import SYSTEM_PROMPT, USER_PROMPT, LlmPage, single_page_pdf, to_extraction
+from .llm import SYSTEM_PROMPT, USER_PROMPT, LlmPage, parse_page_json, single_page_pdf, to_extraction
 from .rows import PageExtraction
 
 TRANSIENT_STATUS = (408, 429, 500, 502, 503, 504)
@@ -137,7 +135,4 @@ def parse_response(response: Any) -> LlmPage:
     text = getattr(response, "text", None)
     if not text:
         raise LlmError("Resposta vazia do Gemini")
-    try:
-        return LlmPage.model_validate_json(text)
-    except ValidationError as exc:
-        raise LlmError("Resposta da IA fora do formato combinado") from exc
+    return parse_page_json(text)

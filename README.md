@@ -71,7 +71,12 @@ docker compose run --rm extrator lote /dados/entrada --saida /dados/saida --isol
 ```
 
 O contêiner roda sem rede, com sistema de arquivos só de leitura, sem privilégios e com limite de
-memória (veja `docker-compose.yml`).
+memória (veja `docker-compose.yml`). A segunda leitura com IA precisa de rede e da chave; ela fica num
+serviço separado, que é o único a receber o `.env`:
+
+```bash
+docker compose run --rm extrator-ia extrair /dados/entrada/tabela.pdf --ia gemini --saida /dados/saida
+```
 
 ### Segunda leitura com IA (opcional): Claude ou Gemini
 

@@ -30,7 +30,7 @@ flowchart LR
 |---|---|---|
 | 1. Ingestão | `ingestion/validation.py`, `ingestion/reader.py` | confere extensão, assinatura `%PDF-`, tamanho, páginas, caminho; abre o PDF; extrai palavras com posição, detecta texto riscado e páginas giradas |
 | 2. Classificação | `classification/pages.py` | decide o tipo da página: texto nativo, digitalizada, mista, texto quebrado (glifos sem Unicode) ou vazia |
-| 3. Extração | `extraction/` | transforma palavras em linhas com papel (produto, código, variação, preço). `ocr.py` para imagem, `regions.py` separa colunas de página, `layout_reader.py` orquestra, `table_reader.py` e `list_reader.py` leem tabela e lista, `llm.py` (Claude, com o prompt e o formato comuns) e `gemini.py` são a segunda leitura |
+| 3. Extração | `extraction/` | transforma palavras em linhas com papel (produto, código, variação, preço). `ocr.py` para imagem, `regions.py` separa colunas de página, `layout_reader.py` orquestra, `table_reader.py` e `list_reader.py` leem tabela e lista, `llm.py` (prompt e formato comuns a qualquer modelo), `claude.py` e `gemini.py` são a segunda leitura |
 | 4. Interpretação | `interpretation/` | herda o nome do produto em linhas de continuação (`identity.py`), aplica erratas, promoções e itens fora de linha (`adjustments.py`), lê metadados do documento (`metadata.py`), reconcilia leitura geométrica e IA (`reconcile.py`) |
 | 5. Normalização | `normalization/` | preço em `Decimal` com detecção do formato (`1.234,56`, `1,234.56`, `R$ 1234`), datas, texto, montagem do item do contrato |
 | 6. Validação | `validation/rules.py` | preço fora da curva na linha e no documento, confiança do OCR, duplicados, item sem identidade; decide `valid` ou `needs_review` |
@@ -77,7 +77,7 @@ class PageReader(Protocol):  # pipeline.py: segunda leitura (hoje, a IA)
     def read(self, pdf_path: Path, page_number: int) -> PageExtraction: ...
 
 
-class MessagesClient(Protocol):  # extraction/llm.py: o pedaço do SDK que usamos
+class MessagesClient(Protocol):  # extraction/claude.py: o pedaço do SDK que usamos
     def stream(self, **kwargs: Any) -> _Stream: ...
 ```
 

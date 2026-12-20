@@ -2,4 +2,4 @@
 # Copyright (c) 2026 Rodrigo Rosario
 """pdf-intelligence: tabelas de preço em PDF, de qualquer layout, para um contrato de dados único."""
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"

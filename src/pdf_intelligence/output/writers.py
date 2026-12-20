@@ -20,7 +20,6 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from ..core.contract import ExtractionResult, Issue, PriceItem, Severity, ValidationStatus
 
-FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 HEADER_FILL = PatternFill("solid", fgColor="1F2937")
 REVIEW_FILL = PatternFill("solid", fgColor="FDE68A")
 MAX_COLUMN_WIDTH = 60

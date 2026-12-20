@@ -90,7 +90,10 @@ chaves desconhecidas são recusadas (`extra="forbid"`), para um erro de digitaç
 
 ## D11. Dependências travadas
 
-`requirements-lock.txt` (gerado com `uv pip compile`) fixa as versões usadas no CI e no Docker.
+`requirements-lock.txt` (gerado com `uv pip compile`, com os extras de desenvolvimento) fixa as
+versões usadas no CI. A imagem usa `requirements-runtime.txt`, só com o necessário para rodar, gerado
+a partir do primeiro (`-c requirements-lock.txt --generate-hashes`) e instalado com `--require-hashes`.
+`scripts/check_structure.py` falha se os dois divergirem.
 Motivo concreto: o Pydantic 2.14 passou a gerar um `pattern` a mais no schema de `Decimal`, o que
 quebrava o teste de contrato entre ambientes. O `pyproject.toml` mantém faixas compatíveis para quem
 usa a biblioteca.
@@ -131,3 +134,20 @@ for guardado; o adaptador guarda o `Client`.
 
 **Custo.** Duas integrações para manter. No plano gratuito, o conteúdo pode ser usado pelo Google,
 então serve para demonstração e para PDFs fictícios, não para tabelas reais de fornecedor.
+
+## D14. Imagem em dois estágios, sem ferramentas de build
+
+O estágio `build` cria um ambiente virtual em `/opt/venv` com o lock da imagem e o pacote; o estágio
+final copia só esse ambiente e instala o Tesseract. A imagem não leva código-fonte, testes, ferramentas
+de desenvolvimento (pytest, ruff, mypy, reportlab, pip-audit) nem o `pip`. A medida: as dependências
+Python caíram de 297 MB para 165 MB. Sem o `pip`, também saem as bibliotecas vendorizadas dele, onde o
+Trivy apontava 5 falhas altas com correção (msgpack, urllib3, setuptools).
+
+A base é fixada por digest (`python:3.13-slim-bookworm@sha256:...`), para o build ser reproduzível; a
+troca é deliberada, junto com o lock. Os pacotes do Debian (Tesseract) não são fixados por versão: o
+digest da base já trava a versão do Debian e as correções de segurança entram a cada build.
+
+Não há `HEALTHCHECK` nem política de reinício: o contêiner é um comando em lote (`docker compose run
+--rm`), que termina com o código de saída do `pdf-intel`. Não há serviço para checar nem para religar.
+Também não há imagem separada para desenvolvimento ou teste: os testes rodam fora do contêiner, no CI,
+e o compose tem dois serviços de produção, sem rede (`extrator`) e com IA (`extrator-ia`).
