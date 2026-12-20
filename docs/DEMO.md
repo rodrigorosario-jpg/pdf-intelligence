@@ -12,10 +12,14 @@ pip install -r requirements-lock.txt && pip install --no-deps -e .
 cp .env.example .env          # preencha GEMINI_API_KEY (https://aistudio.google.com/apikey)
 ```
 
+O PDF do case não está no repositório: ele pertence a quem enviou o desafio. Copie a sua cópia e o
+gabarito para a pasta `benchmarks/datasets/privado/` (ignorada pelo Git), com os nomes
+`real_tabela_exemplo.pdf` e `real_tabela_exemplo.json`.
+
 1. Rode uma vez com IA e **guarde a saída** como plano B:
    ```bash
    mkdir -p demo
-   pdf-intel comparar benchmarks/datasets/real/real_tabela_exemplo.pdf --ia gemini --saida demo/ > demo/comparacao.txt
+   pdf-intel comparar benchmarks/datasets/privado/real_tabela_exemplo.pdf --ia gemini --saida demo/ > demo/comparacao.txt
    ```
 2. Meça a IA contra o gabarito (usa cota: são 5 páginas):
    ```bash
@@ -28,8 +32,8 @@ cp .env.example .env          # preencha GEMINI_API_KEY (https://aistudio.google
 
 | tempo | o que mostrar | comando ou tela |
 |---|---|---|
-| 1 min | o PDF: 5 páginas, layouts diferentes, uma escaneada, errata no fim | o PDF aberto |
-| 1 min | a extração sem IA, que é a base: segundos, sem custo | `pdf-intel extrair benchmarks/datasets/real/real_tabela_exemplo.pdf --saida ao_vivo/` |
+| 1 min | o PDF do case: layouts diferentes, uma página escaneada, errata no fim | o PDF aberto |
+| 1 min | a extração sem IA, que é a base: segundos, sem custo | `pdf-intel extrair benchmarks/datasets/privado/real_tabela_exemplo.pdf --saida ao_vivo/` |
 | 1,5 min | a planilha: aba Conferência com 4 itens e o motivo de cada um; aba Itens com página e texto impresso | `ao_vivo/real_tabela_exemplo.xlsx` |
 | 1 min | a segunda leitura com o Gemini e onde as duas concordam ou divergem | `pdf-intel comparar ... --ia gemini` (ou `cat demo/comparacao.txt`) |
 | 0,5 min | os números do benchmark e o CI | `benchmarks/reports/final.md` e a aba Actions do GitHub |

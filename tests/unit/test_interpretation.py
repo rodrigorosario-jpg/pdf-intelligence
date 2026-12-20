@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 from datetime import date
 from decimal import Decimal
 
@@ -75,9 +77,9 @@ def test_promotion_footnote_with_struck_price_creates_full_price_item(settings: 
         4,
         "g",
         "R$ 1.390,00",
-        "ALE-65",
+        "BNQ-65",
         "Banqueta",
-        ("Freijó",),
+        ("Carvalho",),
         footnote_marker="*",
         struck_price=Cell("R$ 1.650,00"),
     )
@@ -95,18 +97,18 @@ def test_promotion_footnote_with_struck_price_creates_full_price_item(settings: 
 
 
 def test_struck_price_without_note_goes_to_review(settings: Settings) -> None:
-    row = raw(1, "g", "R$ 1.390,00", "ALE-65", "Banqueta", struck_price=Cell("R$ 1.650,00"))
+    row = raw(1, "g", "R$ 1.390,00", "BNQ-65", "Banqueta", struck_price=Cell("R$ 1.650,00"))
     out = apply_footnotes(drafts([row], settings), {}, PT, settings.vocabulary)
     assert any(i.severity is Severity.WARNING for i in out[0].item.issues)
 
 
 def test_price_correction_applies_to_the_cited_variation(settings: Settings) -> None:
     rows = [
-        raw(2, "g", "4.290,00", "CAM-01", "Poltrona", ("Grade 1",)),
-        raw(2, "g", "7.490,00", "CAM-01", "Poltrona", ("Couro",)),
+        raw(2, "g", "4.290,00", "POL-01", "Poltrona", ("Grade 1",)),
+        raw(2, "g", "7.490,00", "POL-01", "Poltrona", ("Couro",)),
     ]
     out, report = apply_corrections(
-        drafts(rows, settings), [(4, Cell("Poltrona (CAM-01), couro: R$ 7.940,00."))], PT, settings.vocabulary
+        drafts(rows, settings), [(4, Cell("Poltrona (POL-01), couro: R$ 7.940,00."))], PT, settings.vocabulary
     )
     assert report.issues == []
     couro = out[1].item
@@ -120,11 +122,11 @@ def test_price_correction_applies_to_the_cited_variation(settings: Settings) -> 
 
 def test_ambiguous_correction_is_not_applied(settings: Settings) -> None:
     rows = [
-        raw(2, "g", "4.290,00", "CAM-01", "Poltrona", ("Grade 1",)),
-        raw(2, "g", "7.490,00", "CAM-01", "Poltrona", ("Couro",)),
+        raw(2, "g", "4.290,00", "POL-01", "Poltrona", ("Grade 1",)),
+        raw(2, "g", "7.490,00", "POL-01", "Poltrona", ("Couro",)),
     ]
     out, report = apply_corrections(
-        drafts(rows, settings), [(4, Cell("Poltrona (CAM-01): R$ 7.940,00."))], PT, settings.vocabulary
+        drafts(rows, settings), [(4, Cell("Poltrona (POL-01): R$ 7.940,00."))], PT, settings.vocabulary
     )
     assert [i.code for i in report.issues] == [IssueCode.CORRECTION_NOT_MATCHED]
     assert [d.item.price.value for d in out] == [Decimal("4290.00"), Decimal("7490.00")]
@@ -132,12 +134,12 @@ def test_ambiguous_correction_is_not_applied(settings: Settings) -> None:
 
 def test_discontinued_sets_valid_until(settings: Settings) -> None:
     rows = [
-        raw(4, "g", "R$ 2.350", "QUA-45", "Mesa", ("Travertino",)),
-        raw(4, "g", "R$ 2.480,00", "QUA-45", "Mesa", ("Mármore",)),
+        raw(4, "g", "R$ 2.350", "MES-45", "Mesa", ("Terracota",)),
+        raw(4, "g", "R$ 2.480,00", "MES-45", "Mesa", ("Mármore",)),
     ]
     out, _ = apply_corrections(
         drafts(rows, settings),
-        [(4, Cell("Mesa em Travertino (QUA-45) sai de linha em 31/03/2027."))],
+        [(4, Cell("Mesa em Terracota (MES-45) sai de linha em 31/03/2027."))],
         PT,
         settings.vocabulary,
     )
@@ -150,21 +152,21 @@ def test_metadata(settings: Settings) -> None:
         PageText(
             1,
             [
-                "TABELA DE PREÇOS Nº 27",
-                "Vigência a partir de 04/01/2027",
-                "Substitui a tabela nº 26",
+                "TABELA DE PREÇOS Nº 12",
+                "Vigência a partir de 06/01/2027",
+                "Substitui a tabela nº 11",
                 "Condições gerais",
                 "1. Preços sem IPI.",
                 "2. Frete à parte.",
                 "Grades",
             ],
-            ["Oficina Modelo", "TABELA DE PREÇOS Nº 27"],
+            ["Fornecedor Exemplo", "TABELA DE PREÇOS Nº 12"],
         )
     ]
     meta = extract_metadata(pages, settings.vocabulary)
-    assert meta.table_number.value == "27"
-    assert meta.effective_date.value == date(2027, 1, 4)
-    assert meta.supplier.value == "Oficina Modelo"
+    assert meta.table_number.value == "12"
+    assert meta.effective_date.value == date(2027, 1, 6)
+    assert meta.supplier.value == "Fornecedor Exemplo"
     assert meta.conditions == ["1. Preços sem IPI.", "2. Frete à parte."]
 
 

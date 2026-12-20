@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Segunda leitura da página com o Claude (opcional; ligada por configuração ou ``--ia``).
 
 O prompt, o formato da resposta e a conversão ficam aqui e valem para todos os modelos

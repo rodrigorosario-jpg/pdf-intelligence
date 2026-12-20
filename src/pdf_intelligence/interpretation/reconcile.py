@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Compara duas leituras da mesma página (layout e IA) item a item.
 
 - as duas acham o item com o mesmo preço: fica a leitura por layout (tem coordenadas);

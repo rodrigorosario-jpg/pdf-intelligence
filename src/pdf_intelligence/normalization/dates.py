@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Datas no formato brasileiro (DD/MM/AAAA). Data impossível vira ``None``, nunca exceção."""
 
 from __future__ import annotations

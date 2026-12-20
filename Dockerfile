@@ -12,7 +12,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY requirements-lock.txt pyproject.toml README.md ./
+COPY requirements-lock.txt pyproject.toml README.md LICENSE NOTICE AVALIACAO.md ./
 COPY src ./src
 RUN pip install -r requirements-lock.txt && pip install --no-deps . \
     && useradd --create-home --uid 10001 extrator

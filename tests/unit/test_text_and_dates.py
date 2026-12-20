@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 from datetime import date
 
 from pdf_intelligence.normalization.dates import find_dates, first_date
@@ -9,7 +11,7 @@ def test_fold_removes_accents_and_case() -> None:
 
 
 def test_clean_removes_control_chars() -> None:
-    assert clean("Sofá\x00  Jatobá\x07") == "Sofá Jatobá"
+    assert clean("Sofá\x00  Aurora\x07") == "Sofá Aurora"
 
 
 def test_matches_any_uses_word_boundaries() -> None:

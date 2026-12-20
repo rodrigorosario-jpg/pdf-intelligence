@@ -40,12 +40,17 @@ pip install --no-deps -e .
 Extrair um PDF:
 
 ```bash
-pdf-intel extrair benchmarks/datasets/real/real_tabela_exemplo.pdf --saida saida/
-# real_tabela_exemplo.pdf: 105 itens, 101 OK, 4 para conferir, 0 valores sem item
+python benchmarks/generate_dataset.py          # gera os PDFs sintéticos de teste
+pdf-intel extrair benchmarks/datasets/generated/dev_cards_1.pdf --saida saida/
+# dev_cards_1.pdf: 21 itens, 21 OK, 0 para conferir, 0 valores sem item
 ```
 
-Gera `saida/real_tabela_exemplo.json` (contrato completo) e `saida/real_tabela_exemplo.xlsx` com as
+Gera `saida/dev_cards_1.json` (contrato completo) e `saida/dev_cards_1.xlsx` com as
 abas **Itens**, **Conferência**, **Pendências** e **Documento**.
+
+O PDF de exemplo do case não faz parte do repositório, porque pertence a quem enviou o desafio.
+Quem tiver uma cópia pode colocá-la em `benchmarks/datasets/privado/` (pasta ignorada pelo Git);
+os testes e o benchmark da amostra real passam a rodar.
 
 Processar uma pasta, um processo isolado por PDF, com limite de tempo e memória:
 
@@ -145,6 +150,31 @@ conjunto, tipo de documento e complexidade. Com `--comparar`, falha se alguma m�
 - O conjunto de teste é majoritariamente sintético, com um único PDF real. Antes de produção, ele
   precisa de uma amostra de tabelas reais de fornecedores com gabarito.
 
-## Licença
+## Licença e condições de uso
 
-MIT.
+Copyright (c) 2026 Rodrigo Rosario. Código fonte disponível para leitura e avaliação, **não é
+software livre**. Distribuído sob a [PolyForm Strict License 1.0.0](LICENSE), com a permissão
+adicional de [AVALIACAO.md](AVALIACAO.md). Titularidade e itens de terceiros em [NOTICE](NOTICE).
+
+| uso | permitido? |
+|---|---|
+| ler, baixar e executar para avaliar o autor num processo seletivo | sim, durante o processo ([AVALIACAO.md](AVALIACAO.md)) |
+| estudo pessoal, pesquisa e outros usos não comerciais | sim, sem modificar nem distribuir (licença) |
+| usar em produção ou em atividade comercial, inclusive com documentos reais | não, sem autorização por escrito |
+| copiar, adaptar ou reescrever o código, o pipeline ou os testes num produto ou ferramenta interna | não, sem autorização por escrito |
+| distribuir, publicar ou sublicenciar | não |
+| treinar ou ajustar modelos de IA com o conteúdo | não, sem autorização por escrito |
+
+Para pedir autorização, fale com o autor pelo perfil [github.com/rodrigorosario-jpg](https://github.com/rodrigorosario-jpg).
+
+O que esta licença não faz:
+
+- Não protege ideias, métodos nem conceitos gerais, só o código e os textos como obras (Lei 9.610/98,
+  art. 8º). Uma reimplementação independente da mesma ideia não é coberta.
+- Não impede, por si só, um uso indevido: ela dá base para exigir que pare, mas fazer valer depende
+  de provas e, se for o caso, de medida judicial.
+- Não alcança cópias das versões 0.1.0 e 0.2.0, publicadas sob a licença MIT antes desta mudança.
+  Para quem as obteve naquela época, a MIT continua valendo para aquelas versões.
+
+O resumo acima não substitui os textos: em caso de diferença, vale o texto oficial em inglês da
+licença, acrescido da permissão de [AVALIACAO.md](AVALIACAO.md). Este resumo não é parecer jurídico.

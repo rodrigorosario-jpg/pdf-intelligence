@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Configuração tipada, lida de TOML e sobrescrita por variáveis de ambiente ``PDFI_SECAO__CHAVE``."""
 
 from __future__ import annotations

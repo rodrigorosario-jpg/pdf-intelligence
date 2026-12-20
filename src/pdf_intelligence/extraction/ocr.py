@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """OCR de páginas escaneadas. A interface ``OcrEngine`` permite trocar o tesseract por outro motor."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Segunda leitura da página com o Gemini (Google AI Studio), no lugar do Claude.
 
 Mesmas regras de ``llm.py``: o PDF vai como dado, separado das instruções de sistema; a

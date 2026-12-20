@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Orquestra as camadas para um documento e para um lote.
 
 ingestão -> classificação -> extração (layout, OCR, IA) -> interpretação -> normalização

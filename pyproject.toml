@@ -1,14 +1,16 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pdf-intelligence"
-version = "0.2.0"
+version = "0.3.0"
 description = "Extração de tabelas de preço de PDFs sem layout fixo, com saída padronizada e rastreável"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+# PolyForm Strict 1.0.0 não está na lista SPDX; por isso o identificador LicenseRef.
+license = "LicenseRef-PolyForm-Strict-1.0.0"
+license-files = ["LICENSE", "NOTICE", "AVALIACAO.md"]
 dependencies = [
     "pdfplumber>=0.11,<0.12",
     "pypdfium2>=4.30",

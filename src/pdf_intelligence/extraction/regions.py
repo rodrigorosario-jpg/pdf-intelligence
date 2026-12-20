@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Divide a página em regiões independentes (tabelas lado a lado, cartões em colunas).
 
 Sinal usado: numa linha com preço, um texto que começa logo depois de um valor indica que

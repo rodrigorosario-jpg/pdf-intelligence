@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Normalização de texto: comparação sem acento, espaços e caracteres de controle."""
 
 from __future__ import annotations

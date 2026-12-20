@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Layouts sintéticos de desenvolvimento, gerados na hora: cada um tem de bater 100% com o gabarito.
 
 Funciona como teste de regressão do benchmark: se uma mudança piorar um layout, o CI quebra.

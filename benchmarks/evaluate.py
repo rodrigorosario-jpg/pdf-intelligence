@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Mede a extração contra o gabarito e gera o relatório do benchmark.
 
 Uso:
@@ -27,7 +29,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-DATASETS = [ROOT / "benchmarks/datasets/generated", ROOT / "benchmarks/datasets/real"]
+# A amostra real do case não é versionada; entra na avaliação só se estiver na pasta privada (ignorada).
+DATASETS = [ROOT / "benchmarks/datasets/generated", ROOT / "benchmarks/datasets/privado"]
 REPORTS = ROOT / "benchmarks/reports"
 
 
@@ -323,18 +326,20 @@ LOWER_IS_BETTER = ("crashed", "silent_error_rate", "incorrect_rate")
 TOLERANCE = 0.005  # absorve variação de OCR entre versões do Tesseract
 
 
-def compare(reference: dict[str, float], current: dict[str, float]) -> list[str]:
-    """Lista as métricas que pioraram além da tolerância."""
-    worse = [
-        f"{k}: {reference[k]} -> {current[k]}"
-        for k in HIGHER_IS_BETTER
-        if current[k] < reference[k] - TOLERANCE
-    ]
-    worse += [
-        f"{k}: {reference[k]} -> {current[k]}"
-        for k in LOWER_IS_BETTER
-        if current[k] > reference[k] + TOLERANCE
-    ]
+def compare(reference: dict[str, float | None], current: dict[str, float | None]) -> list[str]:
+    """Lista as métricas que pioraram além da tolerância.
+
+    Uma métrica sem valor (ex.: recall de armadilhas num conjunto sem armadilhas) não entra na conta,
+    a não ser que a referência tenha valor e a medição atual não.
+    """
+    worse = []
+    for k in (*HIGHER_IS_BETTER, *LOWER_IS_BETTER):
+        ref, cur = reference.get(k), current.get(k)
+        if ref is None:
+            continue
+        higher = k in HIGHER_IS_BETTER
+        if cur is None or (cur < ref - TOLERANCE if higher else cur > ref + TOLERANCE):
+            worse.append(f"{k}: {ref} -> {cur}")
     return worse
 
 
@@ -373,8 +378,14 @@ def main() -> None:
     print(json.dumps(payload["by_split"], indent=1))
     print(json.dumps(payload["total"], indent=1))
     if args.comparar:
-        reference = json.loads(args.comparar.read_text(encoding="utf-8"))["total"]
-        regressions = compare(reference, payload["total"])
+        reference = json.loads(args.comparar.read_text(encoding="utf-8"))
+        # Compara por conjunto: sem a amostra privada, o "real" simplesmente não entra na conta.
+        regressions = [
+            f"{split}: {line}"
+            for split, current in payload["by_split"].items()
+            if split in reference["by_split"]
+            for line in compare(reference["by_split"][split], current)
+        ]
         for line in regressions:
             print(f"REGRESSÃO: {line}")
         if regressions:

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Primitivas geométricas: palavras, trechos (chunks) e linhas.
 
 Todos os limiares são relativos à altura mediana das palavras da página, nunca em pontos

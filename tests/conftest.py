@@ -1,5 +1,9 @@
-"""Fixtures compartilhadas. Os PDFs de teste são gerados na hora (reportlab), sem binários no repositório,
-exceto a amostra real do case (benchmarks/datasets/real)."""
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
+"""Fixtures compartilhadas. Os PDFs de teste são gerados na hora (reportlab), sem binários no repositório.
+
+A amostra real do case não é versionada: quem a tiver coloca em benchmarks/datasets/privado/
+(pasta ignorada pelo Git) e os testes que dependem dela passam a rodar."""
 
 from __future__ import annotations
 
@@ -16,8 +20,9 @@ from pdf_intelligence.extraction.geometry import Word
 from pdf_intelligence.extraction.tokens import Availability
 
 ROOT = Path(__file__).resolve().parents[1]
-REAL_PDF = ROOT / "benchmarks/datasets/real/real_tabela_exemplo.pdf"
-REAL_GT = ROOT / "benchmarks/datasets/real/real_tabela_exemplo.json"
+PRIVATE_DIR = ROOT / "benchmarks/datasets/privado"
+REAL_PDF = PRIVATE_DIR / "real_tabela_exemplo.pdf"
+REAL_GT = PRIVATE_DIR / "real_tabela_exemplo.json"
 
 # (x, y a partir do topo, texto, fonte, tamanho)
 Text = tuple[float, float, str, str, float]
@@ -29,6 +34,10 @@ def has_tesseract() -> bool:
 
 
 needs_tesseract = pytest.mark.skipif(not has_tesseract(), reason="tesseract não instalado")
+needs_real_sample = pytest.mark.skipif(
+    not (REAL_PDF.is_file() and REAL_GT.is_file()),
+    reason="amostra real ausente (não versionada; ver benchmarks/datasets/privado)",
+)
 
 
 @pytest.fixture(scope="session")

@@ -1,19 +1,26 @@
-"""A amostra real do case: os 105 itens têm de sair exatamente como no gabarito conferido à mão."""
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
+"""A amostra real do case: os itens têm de sair exatamente como no gabarito conferido à mão.
+
+A amostra e o gabarito não são versionados (o PDF pertence a quem enviou o case). As expectativas
+ficam todas no gabarito privado, em benchmarks/datasets/privado/; sem ele, estes testes são pulados.
+"""
 
 from __future__ import annotations
 
 import json
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 import pytest
 
 from pdf_intelligence.core.config import Settings
 from pdf_intelligence.core.contract import ExtractionResult, Origin, ValidationStatus
 from pdf_intelligence.pipeline import build_pipeline
-from tests.conftest import REAL_GT, REAL_PDF, needs_tesseract
+from tests.conftest import REAL_GT, REAL_PDF, needs_real_sample, needs_tesseract
 
-pytestmark = [needs_tesseract, pytest.mark.slow]
+pytestmark = [needs_real_sample, needs_tesseract, pytest.mark.slow]
 
 
 def _key(
@@ -23,19 +30,24 @@ def _key(
 
 
 @pytest.fixture(scope="module")
+def gt() -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(REAL_GT.read_text(encoding="utf-8"))
+    return data
+
+
+@pytest.fixture(scope="module")
 def result(settings: Settings) -> ExtractionResult:
     return build_pipeline(settings, use_llm=False).process(REAL_PDF)
 
 
-def test_every_item_matches_the_ground_truth(result: ExtractionResult) -> None:
-    gt = json.loads(REAL_GT.read_text(encoding="utf-8"))["items"]
+def test_every_item_matches_the_ground_truth(result: ExtractionResult, gt: dict[str, Any]) -> None:
     expected = {
         _key(g["product_code"], g["product_name"], g["variation"], g["valid_from"]): (
             g["price"],
             g["availability"],
             g["valid_until"],
         )
-        for g in gt
+        for g in gt["items"]
     }
     got = {
         _key(
@@ -53,31 +65,39 @@ def test_every_item_matches_the_ground_truth(result: ExtractionResult) -> None:
     assert got == expected
 
 
-def test_traps_go_to_review(result: ExtractionResult) -> None:
+def test_traps_go_to_review(result: ExtractionResult, gt: dict[str, Any]) -> None:
     review = {
-        (i.product_code.value, i.variation_label)
+        (i.product_code.value, i.product_name.value, tuple(v.value.value or "" for v in i.variation))
         for i in result.items
         if i.validation_status is ValidationStatus.NEEDS_REVIEW
     }
-    assert ("JAT-02", "3 lugares · Grade 2") in review  # 1.389,00 no meio de preços de 13 a 16 mil
-    assert ("CAM-01", "Única · Couro") in review  # corrigido pela errata
-    assert ("QUA-45", "Travertino") in review  # "2.350" sem centavos
+    traps = {
+        (g["product_code"], g["product_name"], tuple(g["variation"]))
+        for g in gt["items"]
+        if g["expect_review"]
+    }
+    assert traps and traps <= review
 
 
-def test_correction_keeps_the_printed_value(result: ExtractionResult) -> None:
-    couro = next(
-        i for i in result.items if i.product_code.value == "CAM-01" and i.variation_label.endswith("Couro")
-    )
-    assert couro.price.value == Decimal("7940.00")
-    assert couro.price.raw == "7.490,00" and couro.price.origin is Origin.INFERRED
+def test_correction_keeps_the_printed_value(result: ExtractionResult, gt: dict[str, Any]) -> None:
+    for fix in gt["document"]["corrections"]:
+        item = next(
+            i
+            for i in result.items
+            if i.product_code.value == fix["product_code"]
+            and i.variation_label.endswith(fix["variation_suffix"])
+        )
+        assert item.price.value == Decimal(fix["price"])
+        assert item.price.raw == fix["raw"] and item.price.origin is Origin.INFERRED
 
 
-def test_metadata_and_traceability(result: ExtractionResult) -> None:
-    doc = result.document
-    assert doc.table_number.value == "27" and doc.effective_date.value == date(2027, 1, 4)
-    assert doc.supplier.value == "Oficina Modelo Móveis"
-    assert len(doc.conditions) == 7
-    assert [p.kind.value for p in result.pages] == ["native_text"] * 4 + ["scanned"]
+def test_metadata_and_traceability(result: ExtractionResult, gt: dict[str, Any]) -> None:
+    meta, doc = gt["document"], result.document
+    assert doc.table_number.value == meta["table_number"]
+    assert doc.effective_date.value == date.fromisoformat(meta["effective_date"])
+    assert doc.supplier.value == meta["supplier"]
+    assert len(doc.conditions) == meta["conditions"]
+    assert [p.kind.value for p in result.pages] == meta["page_kinds"]
     for item in result.items:
         assert item.price.source is not None and item.price.source.page >= 1
         assert item.price.raw

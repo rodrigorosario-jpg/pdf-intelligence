@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Instruções escritas dentro do PDF são dado, nunca comando; os logs não levam conteúdo do documento."""
 
 from __future__ import annotations

@@ -1,10 +1,12 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Contrato de saída, independente do layout do documento.
 
 Versionado por ``CONTRACT_VERSION`` (SemVer): campo novo opcional = minor; mudança de
 significado ou remoção = major. O JSON Schema gerado fica em ``docs/schema/``.
 
 Cada valor é um ``FieldValue`` que diz de onde ele veio (``Origin``):
-- EXTRACTED: lido do documento como está (ex.: texto "Sofá Jatobá").
+- EXTRACTED: lido do documento como está (ex.: texto "Sofá Aurora").
 - NORMALIZED: lido e convertido para o tipo canônico (ex.: "12.950,00" -> 12950.00).
 - INFERRED: deduzido de outra parte do documento (ex.: nome herdado da linha de cima,
   preço trocado pelo quadro de correções). Sempre leva evidência.

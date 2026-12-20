@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Gemini com cliente falso: formato da chamada, documento separado das instruções e falhas."""
 
 from __future__ import annotations
@@ -19,13 +21,13 @@ genai_errors = pytest.importorskip("google.genai.errors")
 from pdf_intelligence.extraction.gemini import GeminiPageReader, _translate  # noqa: E402
 
 ROW = {
-    "product_code": "JAT-01",
-    "product_name": "Sofá Jatobá",
+    "product_code": "SOF-01",
+    "product_name": "Sofá Aurora",
     "description": None,
     "dimensions": None,
     "variation": [{"name": "Grade", "value": "Grade 1"}],
     "price_text": "9.870,00",
-    "evidence": "JAT-01 ...",
+    "evidence": "SOF-01 ...",
 }
 
 
@@ -66,7 +68,7 @@ def _reader(settings: Settings, reply: Any) -> tuple[GeminiPageReader, FakeModel
 def test_reads_rows_and_sends_pdf_apart_from_instructions(settings: Settings, one_page: Path) -> None:
     reader, fake = _reader(settings, _response())
     page = reader.read(one_page, 1)
-    assert [(r.code.text if r.code else None, r.price.text) for r in page.rows] == [("JAT-01", "9.870,00")]
+    assert [(r.code.text if r.code else None, r.price.text) for r in page.rows] == [("SOF-01", "9.870,00")]
     assert page.extractor == "llm:gemini"
     call = fake.calls[0]
     assert call["model"] == settings.llm.gemini_model

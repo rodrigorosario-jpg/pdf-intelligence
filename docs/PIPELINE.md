@@ -83,7 +83,7 @@ de baixa confiança são descartados, menos os que têm cara de preço.
   pela borda direita.
 - **Cabeçalho**: a linha (ou as duas linhas) de rótulos curtos logo acima da primeira linha de valor.
   Rótulos que o OCR grudou são separados pela posição das colunas de valor.
-- **Papel de cada coluna de texto**: código (pelo conteúdo, ex. `JAT-02`, não pelo nome), produto,
+- **Papel de cada coluna de texto**: código (pelo conteúdo, ex. `SOF-02`, não pelo nome), produto,
   atributo de variação, dimensões, observação, ou coluna numérica que não é preço (Qtd., IPI).
   O nome da coluna de preço vira uma variação ("Grade 1", "Couro").
 - **Valores sem dono**: um número com cara de preço que nenhuma linha usou vira uma pendência

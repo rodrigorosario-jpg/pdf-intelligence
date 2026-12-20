@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Classificação de trechos de texto: valor, código, medidas, marcador de lista."""
 
 from __future__ import annotations
@@ -9,7 +11,7 @@ from ..normalization.money import looks_like_money
 from ..normalization.text import equals_any
 from .geometry import Chunk, Line, Word
 
-CODE = re.compile(r"^(?=.*\d)(?=.{2,16}$)[A-ZÀ-Ý0-9][A-ZÀ-Ý0-9\-./]*$")  # aceita IPÊ-39
+CODE = re.compile(r"^(?=.*\d)(?=.{2,16}$)[A-ZÀ-Ý0-9][A-ZÀ-Ý0-9\-./]*$")  # aceita ACÁ-39
 DIMENSIONS = re.compile(
     r"(?:Ø\s*)?\d+(?:[.,]\d+)?\s*[x×X]\s*\d+(?:[.,]\d+)?(?:\s*[x×X]\s*\d+(?:[.,]\d+)?)?(?:\s*cm)?"
 )

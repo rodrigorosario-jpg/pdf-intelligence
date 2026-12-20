@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Um processo por documento, com limite de tempo e de memória.
 
 Para lotes de origem desconhecida: um PDF feito para travar o parser ou estourar a memória

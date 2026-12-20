@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Logs estruturados em JSON, com identificador de execução e de documento.
 
 Nunca registre conteúdo do documento nos logs: só contagens, tempos, páginas e códigos de erro.

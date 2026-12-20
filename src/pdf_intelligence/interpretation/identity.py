@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Herança de código e nome do produto entre linhas.
 
 Tabelas costumam escrever o nome só na primeira linha de cada produto. A regra:

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """PDFs são entrada não confiável: o arquivo é recusado antes de qualquer parser quando não deve ser lido."""
 
 from __future__ import annotations

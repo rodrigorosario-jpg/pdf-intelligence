@@ -13,11 +13,11 @@ pytest -q -m "not slow"                 # sem os de desempenho
 |---|---|
 | `tests/unit` | leitura de preço em vários formatos, datas, texto, tokens e geometria, contrato e configuração, leitores de tabela e lista, interpretação (herança, errata, promoção), regras de validação, leitura com IA (Claude e Gemini) e reconciliação com cliente falso (recusa, bloqueio, corte por tamanho, JSON inválido, erro transitório, chave inválida), opções da linha de comando, arquivo `.env` e relatório de comparação |
 | `tests/integration` | layouts sintéticos de desenvolvimento (cada um tem de sair exato), linha de comando, JSON e planilha, lote com arquivo ruim (com e sem isolamento), desempenho |
-| `tests/regression` | a amostra real: exatamente 105 itens, cada armadilha conferida, errata com o impresso em `raw`, metadados, nenhum valor sem dono |
+| `tests/regression` | a amostra real do case: cada item igual ao gabarito, cada armadilha conferida, errata com o impresso em `raw`, metadados, nenhum valor sem dono. A amostra não é versionada; sem ela em `benchmarks/datasets/privado/`, estes testes são pulados |
 | `tests/security` | arquivos não confiáveis (não PDF, extensão, vazio, grande, muitas páginas, criptografado, truncado, link simbólico, fora da pasta, bomba de pixels), injeção de instruções, logs sem conteúdo |
 
 Fixtures compartilhadas em `tests/conftest.py` (`make_pdf` gera PDFs com o reportlab dentro do teste;
-`needs_tesseract` pula os de OCR se o Tesseract não estiver instalado). Casos parecidos usam
+`needs_tesseract` pula os de OCR se o Tesseract não estiver instalado; `needs_real_sample` pula os que dependem da amostra privada). Casos parecidos usam
 `pytest.mark.parametrize`.
 
 Os testes passam em Python 3.11 e 3.13 com as versões de `requirements-lock.txt`.
@@ -37,7 +37,7 @@ python benchmarks/evaluate.py --engine baseline --baseline-repo ../repo --name b
 | `dev` | 18 (9 layouts × 2 sementes) | desenvolvimento: tabela com grade, sem grade, R$, formato americano, colunas numéricas que não são preço, cartões com pontilhado, página girada, duas colunas de página, digitalizada |
 | `holdout` | 10 (5 layouts × 2) | primeira medida cega: imagens, cabeçalho em duas linhas, variação em linhas, página mista, digitalização ruim |
 | `holdout2` | 8 (4 layouts × 2) | segunda medida cega, escrita depois das correções do holdout 1 |
-| `real` | 1 | a amostra do case, com gabarito feito à mão (105 itens, 5 páginas, uma digitalizada) |
+| `real` | 1 | a amostra do case, com gabarito feito à mão (105 itens, 5 páginas, uma digitalizada). Não versionada: entra só se estiver em `benchmarks/datasets/privado/` |
 
 O gerador é determinístico: a mesma semente gera o mesmo PDF e o mesmo gabarito.
 

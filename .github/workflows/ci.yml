@@ -113,11 +113,18 @@ jobs:
     needs: qualidade
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Gerar um PDF sintético (a amostra real não é versionada)
+        run: |
+          pip install reportlab==5.1.3 pillow==13.0.0 pypdfium2==5.15.2
+          python benchmarks/generate_dataset.py
       - run: docker build -t pdf-intelligence:ci .
-      - name: Extrair a amostra real dentro do contêiner, sem rede
+      - name: Extrair um PDF sintético dentro do contêiner, sem rede
         run: |
           mkdir -p saida && chmod 777 saida
           docker run --rm --network none --read-only --tmpfs /tmp \
-            -v "$PWD/benchmarks/datasets/real:/dados/entrada:ro" -v "$PWD/saida:/dados/saida" \
-            pdf-intelligence:ci extrair /dados/entrada/real_tabela_exemplo.pdf --saida /dados/saida
-          test -s saida/real_tabela_exemplo.json
+            -v "$PWD/benchmarks/datasets/generated:/dados/entrada:ro" -v "$PWD/saida:/dados/saida" \
+            pdf-intelligence:ci extrair /dados/entrada/dev_cards_1.pdf --saida /dados/saida
+          test -s saida/dev_cards_1.json

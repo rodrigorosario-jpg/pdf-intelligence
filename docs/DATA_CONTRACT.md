@@ -26,7 +26,7 @@ Cada campo extraído é um `FieldValue`:
 
 | `origin` | quando | exemplo |
 |---|---|---|
-| `extracted` | o texto foi copiado como está | código `JAT-02` |
+| `extracted` | o texto foi copiado como está | código `SOF-02` |
 | `normalized` | o texto foi convertido sem mudar o sentido | `"12.950,00"` → `12950.00`; `"220x95x80"` → `"220 × 95 × 80"` |
 | `inferred` | o valor foi deduzido de outro lugar do documento | nome herdado da linha de cima; preço trocado pela errata |
 | `not_found` | o documento não tem a informação | `value` e `raw` nulos, sem fonte |
@@ -100,9 +100,9 @@ Um documento que não pôde ser lido vira `FailedDocument` (`file_name`, `error_
 ```json
 {
   "item_id": "fde2c2e6-0006",
-  "product_code": {"value": "JAT-02", "raw": "JAT-02", "origin": "extracted",
+  "product_code": {"value": "SOF-02", "raw": "SOF-02", "origin": "extracted",
                    "source": {"page": 2, "extractor": "layout:table", "bbox": [36.9, 171.3, 64.3, 179.8]}},
-  "product_name": {"value": "Sofá Jatobá", "origin": "inferred", "...": "..."},
+  "product_name": {"value": "Sofá Aurora", "origin": "inferred", "...": "..."},
   "variation": [
     {"name": "Configuração", "value": {"value": "3 lugares", "origin": "extracted"}},
     {"name": "Coluna de preço", "value": {"value": "Grade 1", "origin": "extracted"}}
@@ -110,7 +110,7 @@ Um documento que não pôde ser lido vira `FailedDocument` (`file_name`, `error_
   "variation_label": "3 lugares · Grade 1",
   "dimensions": {"value": "220 × 95 × 80", "origin": "normalized"},
   "price": {"value": "12950.00", "raw": "12.950,00", "origin": "normalized",
-            "source": {"page": 2, "evidence": "Sofá Jatobá | 3 lugares · Grade 1 | 12.950,00"}},
+            "source": {"page": 2, "evidence": "Sofá Aurora | 3 lugares · Grade 1 | 12.950,00"}},
   "currency": "BRL",
   "availability": "priced",
   "valid_from": {"value": null, "origin": "not_found"},

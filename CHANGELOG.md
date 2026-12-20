@@ -3,6 +3,28 @@
 Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões em [SemVer](https://semver.org/lang/pt-BR/).
 O contrato de dados tem versão própria (`contract_version`), ver [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
 
+## [0.3.0] - 2026-12-20
+
+### Alterado
+- Licença: de MIT para PolyForm Strict 1.0.0 (só usos não comerciais, sem modificar nem distribuir),
+  com a permissão de avaliação em processo seletivo de `AVALIACAO.md`. As versões 0.1.0 e 0.2.0
+  continuam sob a MIT para quem as obteve.
+- Cabeçalho de licença e titularidade em todos os arquivos Python (só comentários; nenhuma mudança
+  de comportamento).
+- O benchmark compara com a referência conjunto a conjunto, para funcionar com ou sem a amostra privada.
+- O teste da imagem Docker no CI extrai um PDF sintético.
+- Nomes de produtos nos testes e na documentação trocados por nomes neutros.
+
+### Adicionado
+- `NOTICE` (titularidade e o que é de terceiros) e `AVALIACAO.md`.
+- Seção "Licença e condições de uso" no README.
+- O CI confere a licença, os cabeçalhos e que nenhum PDF esteja versionado.
+
+### Removido
+- O PDF de exemplo do case e o seu gabarito, que pertencem a quem enviou o desafio. Eles continuam
+  no histórico do Git, que foi preservado. Os testes da amostra real rodam só se ela estiver em
+  `benchmarks/datasets/privado/` (pasta ignorada).
+
 ## [0.2.0] - 2026-12-19
 
 ### Adicionado

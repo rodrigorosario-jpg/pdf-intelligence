@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Orçamento de tempo. Valores folgados (CI é mais lento), medidos em docs/TESTING.md."""
 
 from __future__ import annotations
@@ -8,7 +10,7 @@ import pytest
 
 from pdf_intelligence.core.config import Settings
 from pdf_intelligence.pipeline import build_pipeline
-from tests.conftest import REAL_PDF, PdfMaker, needs_tesseract
+from tests.conftest import REAL_PDF, PdfMaker, needs_real_sample, needs_tesseract
 
 NATIVE_PAGE_BUDGET_S = 1.0
 REAL_SAMPLE_BUDGET_S = 15.0
@@ -25,6 +27,7 @@ def test_native_page_is_fast(make_pdf: PdfMaker, settings: Settings) -> None:
     assert len(result.items) == 40
 
 
+@needs_real_sample
 @needs_tesseract
 @pytest.mark.slow
 def test_real_sample_with_ocr_within_budget(settings: Settings) -> None:

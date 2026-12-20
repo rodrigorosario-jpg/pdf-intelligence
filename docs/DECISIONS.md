@@ -23,7 +23,7 @@ roda o benchmark e falha se piorar).
 
 Nomes de coluna, marcas de "sob consulta", títulos de errata e palavras de promoção ficam em
 `defaults/vocabulary.toml`. Um fornecedor com "Vlr. Unit." ou outro idioma não pede código novo.
-O papel de **código de produto** é decidido pelo conteúdo (`JAT-02`, `IPÊ-39`), não pelo nome da
+O papel de **código de produto** é decidido pelo conteúdo (`SOF-02`, `ACÁ-39`), não pelo nome da
 coluna, porque "Item", "Ref." e "SKU" significam coisas diferentes em fornecedores diferentes.
 
 ## D3. Contrato com origem por campo, e nunca inventar

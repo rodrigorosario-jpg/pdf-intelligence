@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Exceções do domínio.
 
 Regra: uma exceção que não herda de ``RecoverableError`` encerra o documento atual,

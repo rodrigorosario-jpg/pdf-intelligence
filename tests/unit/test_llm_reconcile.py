@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """IA com cliente falso: formato da chamada, separação documento/instrução, falhas e conciliação."""
 
 from __future__ import annotations
@@ -18,13 +20,13 @@ from pdf_intelligence.normalization.money import NumberLocale
 from tests.conftest import PdfMaker
 
 ROW = {
-    "product_code": "JAT-01",
-    "product_name": "Sofá Jatobá",
+    "product_code": "SOF-01",
+    "product_name": "Sofá Aurora",
     "description": None,
     "dimensions": None,
     "variation": [{"name": "Grade", "value": "Grade 1"}],
     "price_text": "9.870,00",
-    "evidence": "JAT-01 ...",
+    "evidence": "SOF-01 ...",
 }
 
 
@@ -68,7 +70,7 @@ def one_page(make_pdf: PdfMaker) -> Path:
 def test_reads_rows_and_sends_document_apart_from_instructions(settings: Settings, one_page: Path) -> None:
     client = FakeClient(_message(page=LlmPage.model_validate({"rows": [ROW]})))
     page = ClaudePageReader(settings.llm, settings.limits, client).read(one_page, 1)
-    assert [(r.code.text, r.price.text) for r in page.rows] == [("JAT-01", "9.870,00")]
+    assert [(r.code.text, r.price.text) for r in page.rows] == [("SOF-01", "9.870,00")]
     call = client.calls[0]
     assert call["model"] == settings.llm.model and call["system"] == SYSTEM_PROMPT
     assert call["fallbacks"] == "default" and call["output_format"] is LlmPage

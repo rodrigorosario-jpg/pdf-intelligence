@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Leitura de uma página pela posição das palavras (extrator determinístico, sem IA).
 
 Ordem: linhas e trechos -> quadro de correções e notas de rodapé saem da página ->

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Metadados do documento (fornecedor, número da tabela, vigência, condições).
 
 As frases procuradas vêm do vocabulário (defaults/vocabulary.toml). O que não for achado

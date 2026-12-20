@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Relatório de texto da comparação entre a leitura por layout e a leitura por IA."""
 
 from __future__ import annotations

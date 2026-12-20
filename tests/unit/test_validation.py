@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 from pdf_intelligence.core.config import Settings
 from pdf_intelligence.core.contract import IssueCode, ValidationStatus
 from pdf_intelligence.extraction.rows import Cell
@@ -11,7 +13,7 @@ def _codes(item):
 
 def test_outlier_in_the_same_printed_line(settings: Settings) -> None:
     prices = ["12.950,00", "1.389,00", "15.210,00", "16.240,00"]
-    rows = [raw(2, "g", p, "JAT-02", "Sofá", (f"Grade {i}",)) for i, p in enumerate(prices)]
+    rows = [raw(2, "g", p, "SOF-02", "Sofá", (f"Grade {i}",)) for i, p in enumerate(prices)]
     items = validate(drafts(rows, settings), settings.validation)
     assert IssueCode.PRICE_OUTLIER in _codes(items[1])
     assert items[1].validation_status is ValidationStatus.NEEDS_REVIEW
@@ -21,7 +23,7 @@ def test_outlier_in_the_same_printed_line(settings: Settings) -> None:
 def test_different_products_are_not_compared(settings: Settings) -> None:
     rows = [
         raw(2, "g", "1.240,00", "SEI-01", "Pufe", top=100),
-        raw(2, "g", "17.480,00", "JAT-03", "Sofá", top=120),
+        raw(2, "g", "17.480,00", "SOF-03", "Sofá", top=120),
         raw(2, "g", "980,00", "SEI-02", "Pufe", top=140),
     ]
     assert all(

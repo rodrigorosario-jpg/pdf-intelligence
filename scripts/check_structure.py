@@ -1,8 +1,11 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Confere a estrutura do repositório e procura segredos antes do merge.
 
 Roda no CI e localmente (`python scripts/check_structure.py`). Sai com código 1
-se faltar arquivo obrigatório, se houver `.env` real versionável ou se algum
-arquivo de texto tiver cara de credencial.
+se faltar arquivo obrigatório, se houver `.env` real versionável, se algum
+arquivo de texto tiver cara de credencial, se a licença ou o cabeçalho de
+licença dos arquivos Python faltar, ou se algum PDF estiver versionável.
 """
 
 from __future__ import annotations
@@ -35,8 +38,16 @@ REQUIRED = (
     "src/pdf_intelligence/defaults/vocabulary.toml",
     "benchmarks/generate_dataset.py",
     "benchmarks/evaluate.py",
-    "benchmarks/datasets/real/real_tabela_exemplo.pdf",
-    "benchmarks/datasets/real/real_tabela_exemplo.json",
+    "LICENSE",
+    "NOTICE",
+    "AVALIACAO.md",
+)
+
+LICENSE_TITLE = "# PolyForm Strict License 1.0.0"
+LICENSE_NOTICE = "Required Notice: Copyright (c) 2026 Rodrigo Rosario"
+PY_HEADER = (
+    "# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0",
+    "# Copyright (c) 2026 Rodrigo Rosario",
 )
 
 SECRET_PATTERNS = (
@@ -66,11 +77,34 @@ def tracked_files() -> list[Path]:
     return [ROOT / line for line in out.splitlines() if line]
 
 
+def license_problems() -> list[str]:
+    license_file = ROOT / "LICENSE"
+    if not license_file.is_file():
+        return []  # já listado como arquivo obrigatório
+    text = license_file.read_text(encoding="utf-8")
+    return [f"LICENSE sem a linha {line!r}" for line in (LICENSE_TITLE, LICENSE_NOTICE) if line not in text]
+
+
+def header_problem(path: Path, rel: str) -> str | None:
+    lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+    if lines and lines[0].startswith("#!"):
+        lines = lines[1:]
+    if tuple(lines[:2]) != PY_HEADER:
+        return f"sem cabeçalho de licença: {rel}"
+    return None
+
+
 def main() -> int:
     problems: list[str] = [f"falta {name}" for name in REQUIRED if not (ROOT / name).is_file()]
+    problems += license_problems()
     files = tracked_files()
     for path in files:
         rel = path.relative_to(ROOT).as_posix()
+        if path.suffix.lower() == ".pdf":
+            problems.append(f"PDF versionável (os de teste são gerados; amostras ficam em privado/): {rel}")
+            continue
+        if path.suffix == ".py" and path.is_file() and (problem := header_problem(path, rel)):
+            problems.append(problem)
         if path.name == ".env" or (path.name.startswith(".env.") and path.name != ".env.example"):
             problems.append(f"arquivo de ambiente real versionável: {rel}")
             continue

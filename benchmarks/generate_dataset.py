@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Gera o conjunto de avaliação: PDFs sintéticos de layouts variados, cada um com o gabarito.
 
 Dois conjuntos, com modelos de layout DIFERENTES:

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Calibra o limiar de confiança do OCR (validation.ocr_min_confidence) com evidência.
 
 Para cada item lido por OCR nos documentos escaneados do benchmark, compara com o gabarito

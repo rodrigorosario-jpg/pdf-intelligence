@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Converte linhas lidas (já com identidade resolvida) em itens do contrato."""
 
 from __future__ import annotations

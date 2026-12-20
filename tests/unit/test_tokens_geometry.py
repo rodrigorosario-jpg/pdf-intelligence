@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 import pytest
 
 from pdf_intelligence.extraction.geometry import Chunk, Line, Word, build_lines, transpose
@@ -5,7 +7,7 @@ from pdf_intelligence.extraction.tokens import Availability, is_code, is_dimensi
 from tests.conftest import word
 
 
-@pytest.mark.parametrize("text", ["JAT-01", "IPÊ-39", "BAS-180", "10234", "A1"])
+@pytest.mark.parametrize("text", ["SOF-01", "ACÁ-39", "BAS-180", "10234", "A1"])
 def test_codes(text: str) -> None:
     assert is_code(text)
 
@@ -21,26 +23,26 @@ def test_dimensions(text: str) -> None:
 
 
 def test_build_lines_splits_cells_by_gap() -> None:
-    words = [word("Sofá", 10, 100), word("Jatobá", 37, 100), word("9.870,00", 300, 101)]
+    words = [word("Sofá", 10, 100), word("Aurora", 37, 100), word("9.870,00", 300, 101)]
     lines = build_lines(words)
     assert len(lines) == 1
-    assert [c.text for c in lines[0].chunks] == ["Sofá Jatobá", "9.870,00"]
+    assert [c.text for c in lines[0].chunks] == ["Sofá Aurora", "9.870,00"]
 
 
 def test_leader_dots_separate_label_and_price() -> None:
     words = [
-        word("Freijó", 10, 100),
+        word("Carvalho", 10, 100),
         word("..........", 45, 100),
         word("R$", 110, 100),
         word("6.850,00", 124, 100),
     ]
     line = build_lines(words)[0]
-    assert [c.text for c in line.chunks] == ["Freijó", "R$ 6.850,00"]
+    assert [c.text for c in line.chunks] == ["Carvalho", "R$ 6.850,00"]
 
 
 def test_refine_splits_value_glued_to_text(availability: Availability) -> None:
-    chunk = Chunk((word("Travertino", 0, 0), word("R$", 60, 0), word("2.350", 75, 0)))
-    assert [c.text for c in refine(chunk, availability)] == ["Travertino", "R$ 2.350"]
+    chunk = Chunk((word("Terracota", 0, 0), word("R$", 60, 0), word("2.350", 75, 0)))
+    assert [c.text for c in refine(chunk, availability)] == ["Terracota", "R$ 2.350"]
 
 
 def test_refine_strips_trailing_period(availability: Availability) -> None:

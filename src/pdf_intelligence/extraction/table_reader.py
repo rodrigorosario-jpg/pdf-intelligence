@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Leitor de tabelas por posição, sem nomes de coluna fixos.
 
 1. Colunas de valor: bordas direitas dos valores monetários que se repetem.

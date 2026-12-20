@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Notas de rodapé e quadro de correções aplicados sobre os itens já lidos.
 
 O que o documento diz sobre os próprios preços (promoção com prazo, errata, item que sai

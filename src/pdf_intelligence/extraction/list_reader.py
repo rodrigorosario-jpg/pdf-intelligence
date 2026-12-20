@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Leitor de listas e cartões: "rótulo ........ R$ preço", agrupados sob títulos.
 
 Estrutura reconhecida, sem depender de palavras fixas:

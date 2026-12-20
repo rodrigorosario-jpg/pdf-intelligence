@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Regras de validação. Cada regra só ACRESCENTA avisos; quem decide o status é ``finalize``.
 
 Um item vai para conferência (NEEDS_REVIEW) quando tem aviso de severidade WARNING ou

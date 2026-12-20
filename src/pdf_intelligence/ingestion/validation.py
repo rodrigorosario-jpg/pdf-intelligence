@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Verificações de segurança feitas ANTES de qualquer parser tocar no arquivo."""
 
 from __future__ import annotations

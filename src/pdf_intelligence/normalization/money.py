@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Leitura de valores monetários em qualquer formato comum, com detecção de locale por documento.
 
 Decisão: inteiros sem separador ("10234", "2") nunca são preço; podem ser código ou quantidade.

@@ -1,0 +1,26 @@
+pdf-intelligence
+Copyright (c) 2026 Rodrigo Rosario
+
+Titularidade
+------------
+O código-fonte, os testes, os scripts, o gerador de dados sintéticos, a documentação e os
+relatórios de benchmark deste repositório foram produzidos por Rodrigo Rosario, com apoio de
+ferramentas de inteligência artificial usadas sob sua direção e revisão. Rodrigo Rosario é o
+titular dos direitos sobre esse conteúdo, na medida em que a lei os reconhece.
+
+O que não pertence ao autor
+---------------------------
+- O enunciado do case e o PDF de exemplo enviados por quem propôs o desafio pertencem a quem os
+  enviou. Eles não estão neste repositório e não são cobertos por esta licença.
+- As bibliotecas de terceiros usadas pelo projeto (pdfplumber, pypdfium2, Tesseract, Pydantic,
+  openpyxl, SDKs de IA e demais dependências) seguem as licenças dos seus próprios autores.
+- Marcas e nomes de produtos ou empresas citados pertencem aos seus titulares.
+
+Licença
+-------
+Este software é distribuído sob a PolyForm Strict License 1.0.0 (arquivo LICENSE). Ela permite
+apenas usos não comerciais e não permite distribuir, modificar nem criar obras derivadas.
+O arquivo AVALIACAO.md concede uma permissão adicional e limitada para avaliar o autor em processos
+seletivos. Qualquer outro uso depende de autorização prévia e por escrito do autor.
+
+Contato para autorizações: pelo perfil https://github.com/rodrigorosario-jpg

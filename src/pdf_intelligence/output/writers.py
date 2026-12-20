@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Saídas: JSON (contrato completo) e planilha para a conferência humana.
 
 Segurança da planilha: texto vindo do PDF nunca vira fórmula. Toda célula de texto é

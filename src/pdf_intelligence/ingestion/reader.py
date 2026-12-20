@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+# Copyright (c) 2026 Rodrigo Rosario
 """Abre o PDF com limites e entrega, por página, as palavras e as características visuais.
 
 Só lê: nenhum JavaScript, anexo ou ação do PDF é executado (pdfplumber/pdfminer e pdfium
