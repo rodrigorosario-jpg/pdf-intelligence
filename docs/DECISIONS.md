@@ -135,6 +135,14 @@ for guardado; o adaptador guarda o `Client`.
 **Custo.** Duas integrações para manter. No plano gratuito, o conteúdo pode ser usado pelo Google,
 então serve para demonstração e para PDFs fictícios, não para tabelas reais de fornecedor.
 
+**Raciocínio do Gemini (20/12/2026).** Sem configuração, o modelo usa o raciocínio padrão dele, e
+cada página levava de 90 a 170 s. Medido no PDF do case: `thinking_level` LOW leu as págs. 2 (45
+preços) e 5 (escaneada) igual ao padrão, em 21 s e 5 s contra 168 s e 21 s. MINIMAL é recusado pela
+API (HTTP 400). Na pág. 4, LOW transformava o preço riscado e a errata em linhas extras; MEDIUM
+(64-74 s) e HIGH (151-176 s) liam os 22 preços impressos. Uma regra no prompt de sistema ("preço
+riscado e quadro de correções não viram linhas") fez LOW ler os mesmos 22, em 15-21 s, em duas
+repetições. O padrão passou a `llm.gemini_thinking = "low"`.
+
 ## D14. Imagem em dois estágios, sem ferramentas de build
 
 O estágio `build` cria um ambiente virtual em `/opt/venv` com o lock da imagem e o pacote; o estágio

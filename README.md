@@ -96,9 +96,10 @@ O `pdf-intel` lê o `.env` da pasta em que o comando roda; o que já estiver no 
 A chave nunca vai para o log nem para o repositório.
 
 > Estado atual: o caminho com IA tem testes com clientes falsos (contrato, recusa, bloqueio, JSON
-> inválido, erros transitórios, chave inválida, injeção de instruções). A chamada ao Gemini foi
-> conferida até a autenticação da API (formato aceito, chave de teste recusada), mas **nenhuma das
-> duas IAs foi medida com uma chave válida**. Os números acima são todos sem IA.
+> inválido, erros transitórios, chave inválida, injeção de instruções). O Gemini rodou com chave
+> válida no PDF do case: as 105 leituras bateram com as do layout, em ~75 s
+> ([D13](docs/DECISIONS.md)). Nenhuma IA foi medida contra o gabarito do benchmark: os números
+> acima são todos sem IA.
 >
 > No plano gratuito do Google AI Studio, o Google pode usar o conteúdo enviado para melhorar os
 > produtos dele, e pessoas podem revisá-lo. Use só com documentos que podem sair da empresa.

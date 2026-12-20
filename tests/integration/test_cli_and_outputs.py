@@ -33,7 +33,11 @@ def test_extract_writes_json_and_spreadsheet(make_pdf: PdfMaker, tmp_path: Path)
     assert data["contract_version"] and len(data["items"]) == 2
     wb = load_workbook(out / "tabela.xlsx")
     assert wb.sheetnames == ["Itens", "Conferência", "Pendências", "Documento"]
-    assert wb["Itens"]["E2"].value == 1234.0
+    items = wb["Itens"]
+    header = [c.value for c in items[1]]
+    assert header[:4] == ["Código", "Produto", "Variação", "Preço (R$)"] and len(header) == 8
+    assert items["D2"].value == 1234.0
+    assert items["D2"].number_format == "#,##0.00"
 
 
 def test_spreadsheet_never_contains_formulas(make_pdf: PdfMaker, tmp_path: Path) -> None:

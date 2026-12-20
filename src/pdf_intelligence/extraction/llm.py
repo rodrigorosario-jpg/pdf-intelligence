@@ -30,6 +30,8 @@ Regras:
   acabamentos), gere uma linha para cada coluna, com o rótulo da coluna na variação.
 - Copie price_text exatamente como impresso ("12.950,00", "R$ 2.350", "sob consulta", "—").
   Não calcule, não arredonde, não corrija valores que pareçam errados.
+- Preço riscado não vira linha: copie só o preço em vigor ao lado dele. Quadros de correção
+  (errata) e notas não viram linhas: as correções são aplicadas depois, fora daqui.
 - Se o nome do produto aparece só na primeira linha de um grupo, repita-o nas linhas seguintes.
 - Campo que não está na página: null. Nunca invente.
 - evidence: o trecho da página (até 120 caracteres) onde está o preço."""

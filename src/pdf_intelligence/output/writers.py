@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 # Copyright (c) 2026 Rodrigo Rosario
-"""Saídas: JSON (contrato completo) e planilha para a conferência humana.
+"""Saídas: JSON (contrato completo) e planilha. A aba Itens traz produto, variação e preço;
+as demais servem à conferência humana.
 
 Segurança da planilha: texto vindo do PDF nunca vira fórmula. Toda célula de texto é
 gravada como texto puro (tipo "s"), então um "=HYPERLINK(...)" no PDF aparece como texto.
@@ -10,6 +11,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterable
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -28,18 +30,25 @@ ITEM_COLUMNS = [
     "Código",
     "Produto",
     "Variação",
-    "Medidas",
-    "Preço",
+    "Preço (R$)",
     "Disponibilidade",
     "Válido de",
     "Válido até",
     "Status",
-    "Alertas",
-    "Página",
-    "Origem do preço",
+]
+REVIEW_COLUMNS = [
+    "Código",
+    "Produto",
+    "Variação",
+    "Preço lido",
     "Texto impresso",
+    "Motivos",
+    "Página",
+    "Evidência",
     "ID",
 ]
+NUMBER_FORMAT = "#,##0.00"
+DATE_FORMAT = "DD/MM/YYYY"
 AVAILABILITY_PT = {
     "priced": "Com preço",
     "on_request": "Sob consulta",
@@ -62,18 +71,16 @@ def _item_row(item: PriceItem) -> list[Any]:
         item.product_code.value,
         item.product_name.value,
         item.variation_label,
-        item.dimensions.value,
-        float(item.price.value) if item.price.value is not None else None,
+        _price(item),
         AVAILABILITY_PT[item.availability.value],
         item.valid_from.value,
         item.valid_until.value,
         STATUS_PT[item.validation_status],
-        _alerts(item.issues),
-        item.price.source.page if item.price.source else None,
-        item.price.origin.value,
-        item.price.raw,
-        item.item_id,
     ]
+
+
+def _price(item: PriceItem) -> float | None:
+    return float(item.price.value) if item.price.value is not None else None
 
 
 def _put(ws: Worksheet, row: int, values: list[Any]) -> None:
@@ -81,6 +88,10 @@ def _put(ws: Worksheet, row: int, values: list[Any]) -> None:
         cell = ws.cell(row=row, column=col, value=value)
         if isinstance(value, str):
             cell.data_type = "s"  # nunca fórmula, mesmo que comece com "="
+        elif isinstance(value, float):
+            cell.number_format = NUMBER_FORMAT
+        elif isinstance(value, date):
+            cell.number_format = DATE_FORMAT
 
 
 def _sheet(
@@ -106,30 +117,26 @@ def _sheet(
 def write_xlsx(result: ExtractionResult, path: Path) -> None:
     wb = Workbook()
     items = _sheet(wb, "Itens", ITEM_COLUMNS, (_item_row(i) for i in result.items), first=True)
-    price_col = ITEM_COLUMNS.index("Preço") + 1
-    for row in range(2, items.max_row + 1):
-        items.cell(row=row, column=price_col).number_format = "#,##0.00"
-        if (
-            items.cell(row=row, column=ITEM_COLUMNS.index("Status") + 1).value
-            == STATUS_PT[ValidationStatus.NEEDS_REVIEW]
-        ):
+    for row, item in enumerate(result.items, start=2):
+        if item.validation_status is ValidationStatus.NEEDS_REVIEW:
             for cell in items[row]:
                 cell.fill = REVIEW_FILL
     review = [i for i in result.items if i.validation_status is ValidationStatus.NEEDS_REVIEW]
     _sheet(
         wb,
         "Conferência",
-        ["ID", "Produto", "Variação", "Preço lido", "Texto impresso", "Motivos", "Página", "Evidência"],
+        REVIEW_COLUMNS,
         (
             [
-                i.item_id,
+                i.product_code.value,
                 i.product_name.value,
                 i.variation_label,
-                float(i.price.value) if i.price.value is not None else None,
+                _price(i),
                 i.price.raw,
                 _alerts(i.issues),
                 i.price.source.page if i.price.source else None,
                 i.price.source.evidence if i.price.source else None,
+                i.item_id,
             ]
             for i in review
         ),

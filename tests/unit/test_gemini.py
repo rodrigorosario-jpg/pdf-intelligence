@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import httpx2
 import pytest
 
 from pdf_intelligence.core.config import LlmMode, LlmProvider, Settings
@@ -50,9 +51,10 @@ class FakeModels:
 
     def generate_content(self, *, model: str, contents: Any, config: Any) -> Any:
         self.calls.append({"model": model, "contents": contents, "config": config})
-        if isinstance(self.reply, Exception):
-            raise self.reply
-        return self.reply
+        reply = self.reply.pop(0) if isinstance(self.reply, list) else self.reply
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
 
 
 @pytest.fixture
@@ -76,6 +78,7 @@ def test_reads_rows_and_sends_pdf_apart_from_instructions(settings: Settings, on
     assert config.system_instruction == SYSTEM_PROMPT
     assert config.response_json_schema == LlmPage.model_json_schema()
     assert config.temperature == 0
+    assert config.thinking_config.thinking_level == "LOW"
     pdf_part, prompt = call["contents"]
     assert pdf_part.inline_data.mime_type == "application/pdf"  # o PDF vai como dado anexado
     assert pdf_part.inline_data.data.startswith(b"%PDF")
@@ -157,3 +160,17 @@ def test_failure_on_one_page_keeps_the_layout_reading(settings: Settings, make_p
     result = Pipeline(always, LayoutReader(settings.vocabulary), None, reader).process(pdf)
     assert len(result.items) == 2
     assert any(i.code is IssueCode.PAGE_FAILED and "IA" in i.message for i in result.issues)
+
+
+def test_dropped_connection_is_retried(settings: Settings, one_page: Path) -> None:
+    reader, fake = _reader(settings, [httpx2.RemoteProtocolError("servidor fechou a conexão"), _response()])
+    assert len(reader.read(one_page, 1).rows) == 1
+    assert len(fake.calls) == 2
+
+
+def test_connection_that_keeps_dropping_is_transient(settings: Settings, one_page: Path) -> None:
+    attempts = settings.llm.max_retries + 1
+    reader, fake = _reader(settings, [httpx2.ReadTimeout("sem resposta")] * attempts)
+    with pytest.raises(TransientLlmError):
+        reader.read(one_page, 1)
+    assert len(fake.calls) == attempts

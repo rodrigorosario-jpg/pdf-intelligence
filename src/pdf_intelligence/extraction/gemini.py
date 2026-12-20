@@ -93,20 +93,28 @@ class GeminiPageReader:
             response_json_schema=LlmPage.model_json_schema(),
             max_output_tokens=self._settings.max_output_tokens,
             temperature=0,
+            thinking_config=types.ThinkingConfig(thinking_level=self._settings.gemini_thinking.upper()),
         )
 
     def _request(self, pdf_bytes: bytes) -> LlmPage:
         from google.genai import types
+        from httpx2 import TransportError
 
         contents = [types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"), USER_PROMPT]
-        try:
-            response = self._client.generate_content(
-                model=self._settings.gemini_model, contents=contents, config=self._config()
-            )
-        except (LlmError, ConfigurationError):
-            raise
-        except Exception as exc:  # erros do SDK: traduzidos para o domínio, com a causa preservada
-            raise _translate(exc) from exc
+        retries = self._settings.max_retries
+        for attempt in range(retries + 1):
+            try:
+                response = self._client.generate_content(
+                    model=self._settings.gemini_model, contents=contents, config=self._config()
+                )
+                break
+            except TransportError as exc:  # conexão caída: o SDK só repete por código HTTP
+                if attempt == retries:
+                    raise TransientLlmError(f"Sem resposta do Gemini: {type(exc).__name__}") from exc
+            except (LlmError, ConfigurationError):
+                raise
+            except Exception as exc:  # erros do SDK: traduzidos para o domínio, com a causa preservada
+                raise _translate(exc) from exc
         return parse_response(response)
 
     def read(self, pdf_path: Path, page_number: int) -> PageExtraction:

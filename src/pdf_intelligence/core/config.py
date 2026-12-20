@@ -9,6 +9,7 @@ import tomllib
 from collections.abc import MutableMapping
 from enum import StrEnum
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -62,6 +63,7 @@ class LlmSettings(_Frozen):
     mode: LlmMode = LlmMode.FALLBACK
     model: str = "claude-opus-5-5"
     gemini_model: str = "gemini-3.8-flash"
+    gemini_thinking: Literal["low", "medium", "high"] = "low"
     effort: str = "high"
     max_output_tokens: int = Field(32_000, gt=0)
     max_retries: int = Field(3, ge=0, le=5)

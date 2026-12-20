@@ -29,6 +29,7 @@ provider = "claude"         # claude ou gemini
 mode = "fallback"           # fallback: só páginas sem itens ou com dúvida; always: todas (custa mais)
 model = "claude-opus-5-5"   # modelo do Claude
 gemini_model = "gemini-3.8-flash"  # modelo do Gemini (tem cota gratuita no Google AI Studio)
+gemini_thinking = "low"     # low, medium ou high (docs/DECISIONS.md, D13)
 effort = "high"
 max_output_tokens = 32000
 max_retries = 3
