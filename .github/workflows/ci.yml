@@ -107,10 +107,18 @@ jobs:
           path: /tmp/ci_bench*
 
   imagem:
-    name: Imagem Docker
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    name: Imagem Docker (${{ matrix.arquitetura }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
     needs: qualidade
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arquitetura: amd64
+            runner: ubuntu-24.04
+          - arquitetura: arm64  # a mesma dos Macs com chip Apple (M1 a M4) no Docker Desktop
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -127,8 +135,22 @@ jobs:
           docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL \
             --security-opt no-new-privileges:true \
             -v "$PWD/benchmarks/datasets/generated:/dados/entrada:ro" -v "$PWD/saida:/dados/saida" \
-            pdf-intelligence:ci extrair /dados/entrada/dev_cards_1.pdf --saida /dados/saida
-          test -s saida/dev_cards_1.json
+            pdf-intelligence:ci lote /dados/entrada --saida /dados/saida
+      - name: Conferir com o gabarito (texto nativo e página escaneada, com OCR)
+        run: |
+          python - <<'EOF'
+          import json
+          from decimal import Decimal
+          for doc in ("dev_cards_1", "dev_scanned_1"):
+              gt = json.load(open(f"benchmarks/datasets/generated/{doc}.json"))["items"]
+              out = json.load(open(f"saida/{doc}.json"))["items"]
+              esperado = sorted(Decimal(i["price"]) for i in gt if i["price"])
+              obtido = sorted(Decimal(i["price"]["value"]) for i in out if i["price"]["value"])
+              assert obtido == esperado, f"{doc}: {len(obtido)} preços, esperados {len(esperado)}"
+              print(f"{doc}: {len(obtido)} preços iguais ao gabarito")
+          EOF
+      - name: Conferir a arquitetura da imagem
+        run: docker run --rm --entrypoint uname pdf-intelligence:ci -m
       - name: Conferir usuário sem privilégios e ausência do pip na imagem
         run: |
           test "$(docker run --rm --entrypoint id pdf-intelligence:ci -u)" = "10001"

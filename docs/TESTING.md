@@ -111,7 +111,9 @@ corrigir o que essas rodadas mostraram e não são medida cega. Ver [DECISIONS.m
 5. `pip-audit --strict` nas dependências travadas;
 6. benchmark completo comparado com `benchmarks/reports/final.json`: falha se F1, preço certo,
    armadilhas ou código piorarem mais de 0,005, ou se quebras, erro silencioso ou incorretos subirem;
-7. imagem Docker construída e testada com um PDF sintético, sem rede e sem capacidades; o CI confere
+7. imagem Docker construída em amd64 e em arm64 (a arquitetura dos Macs com chip Apple), extraindo os
+   PDFs sintéticos sem rede e sem capacidades, com os preços de uma página nativa e de uma escaneada
+   conferidos contra o gabarito; o CI confere
    que ela roda com o uid 10001, que não tem `pip` e que o Trivy não acha vulnerabilidade alta ou
    crítica com correção.
 
