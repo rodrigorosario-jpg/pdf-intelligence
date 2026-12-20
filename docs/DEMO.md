@@ -3,6 +3,9 @@
 Para mostrar o protótipo ao vivo numa entrevista ou reunião, sem depender da sorte com a internet
 ou com a cota gratuita da IA.
 
+Para subir tudo só com o Docker (comandos, validação e recuperação de falhas), veja
+[APRESENTACAO.md](APRESENTACAO.md) e o atalho `scripts/demo.sh`.
+
 ## Antes (no dia anterior)
 
 ```bash
@@ -34,7 +37,7 @@ gabarito para a pasta `benchmarks/datasets/privado/` (ignorada pelo Git), com os
 |---|---|---|
 | 1 min | o PDF do case: layouts diferentes, uma página escaneada, errata no fim | o PDF aberto |
 | 1 min | a extração sem IA, que é a base: segundos, sem custo | `pdf-intel extrair benchmarks/datasets/privado/real_tabela_exemplo.pdf --saida ao_vivo/` |
-| 1,5 min | a planilha: aba Conferência com 4 itens e o motivo de cada um; aba Itens com página e texto impresso | `ao_vivo/real_tabela_exemplo.xlsx` |
+| 1,5 min | a planilha: aba Itens com produto, variação e preço; aba Conferência com 4 itens, o motivo, a página e o texto impresso | `ao_vivo/real_tabela_exemplo.xlsx` |
 | 1 min | a segunda leitura com o Gemini e onde as duas concordam ou divergem | `pdf-intel comparar ... --ia gemini` (ou `cat demo/comparacao.txt`) |
 | 0,5 min | os números do benchmark e o CI | `benchmarks/reports/final.md` e a aba Actions do GitHub |
 
