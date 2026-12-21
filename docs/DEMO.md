@@ -3,9 +3,6 @@
 Para mostrar o protótipo ao vivo numa entrevista ou reunião, sem depender da sorte com a internet
 ou com a cota gratuita da IA.
 
-Para subir tudo só com o Docker (comandos, validação e recuperação de falhas), veja
-[APRESENTACAO.md](APRESENTACAO.md) e o atalho `scripts/demo.sh`.
-
 ## Antes (no dia anterior)
 
 ```bash
