@@ -22,6 +22,23 @@ Os números vêm de `benchmarks/reports/` e são reproduzíveis (veja [Testes e 
 A leitura em layouts nunca vistos foi medida em duas rodadas cegas; os detalhes, inclusive o que
 falhou, estão em [docs/TESTING.md](docs/TESTING.md).
 
+## Resultado no PDF do case
+
+O PDF de exemplo do case tem 5 páginas com layouts diferentes: tabela em grade, cartões com preço
+riscado, página escaneada e quadro de errata. Sem IA, o motor leva menos de 2 s:
+
+- **105 itens**, 101 OK e 4 para conferir, cada um com o motivo. JAT-02 tem um preço fora da faixa
+  da linha, que não é corrigido por conta própria. CAM-01 recebeu a correção da errata, aplicada só
+  ao couro. QUA-45 está sem centavos e sai de linha. JUC-01 teve OCR com baixa confiança.
+- "sob consulta" e "—" saem como disponibilidade, não como preço. A promoção da ALE-65 sai em duas
+  linhas, com a validade de cada uma.
+- Fornecedor, número da tabela, vigência e as 7 condições gerais vão para a aba Documento.
+- Com o Gemini lendo as 5 páginas (`comparar`), as **105 leituras batem** com as do motor, em
+  ~75 s.
+
+A planilha entregue tem, na aba **Itens**, código, produto, variação, preço, disponibilidade,
+validade e status. Página, texto impresso e evidência ficam na aba **Conferência** e no JSON.
+
 ## Começar
 
 Requisitos: Python 3.11 ou mais novo e o Tesseract com o idioma português.
@@ -46,7 +63,7 @@ pdf-intel extrair benchmarks/datasets/generated/dev_cards_1.pdf --saida saida/
 ```
 
 Gera `saida/dev_cards_1.json` (contrato completo) e `saida/dev_cards_1.xlsx` com as
-abas **Itens**, **Conferência**, **Pendências** e **Documento**.
+abas **Itens** (produto, variação e preço), **Conferência**, **Pendências** e **Documento**.
 
 O PDF de exemplo do case não faz parte do repositório, porque pertence a quem enviou o desafio.
 Quem tiver uma cópia pode colocá-la em `benchmarks/datasets/privado/` (pasta ignorada pelo Git);
@@ -96,10 +113,11 @@ O `pdf-intel` lê o `.env` da pasta em que o comando roda; o que já estiver no 
 A chave nunca vai para o log nem para o repositório.
 
 > Estado atual: o caminho com IA tem testes com clientes falsos (contrato, recusa, bloqueio, JSON
-> inválido, erros transitórios, chave inválida, injeção de instruções). O Gemini rodou com chave
-> válida no PDF do case: as 105 leituras bateram com as do layout, em ~75 s
-> ([D13](docs/DECISIONS.md)). Nenhuma IA foi medida contra o gabarito do benchmark: os números
-> acima são todos sem IA.
+> inválido, erros transitórios, conexão derrubada, chave inválida, injeção de instruções). O Gemini
+> foi calibrado com chave válida no PDF do case: raciocínio `low` (`llm.gemini_thinking`) e uma
+> regra no prompt para preço riscado e errata. Com isso, as 105 leituras batem com as do layout em
+> ~75 s, contra 5 a 15 min antes ([D13](docs/DECISIONS.md)). Nenhuma IA foi medida contra o
+> gabarito do benchmark: os números acima são todos sem IA.
 >
 > No plano gratuito do Google AI Studio, o Google pode usar o conteúdo enviado para melhorar os
 > produtos dele, e pessoas podem revisá-lo. Use só com documentos que podem sair da empresa.
@@ -123,7 +141,7 @@ Chaves desconhecidas e valores fora da faixa são recusados na carga (código de
 
 ```bash
 python benchmarks/generate_dataset.py      # 36 PDFs sintéticos com gabarito (determinístico)
-pytest -q                                  # 153 testes: unidade, integração, regressão, segurança
+pytest -q                                  # 155 testes: unidade, integração, regressão, segurança
 ruff format --check . && ruff check . && mypy
 python benchmarks/evaluate.py --name local --comparar benchmarks/reports/final.json
 ```

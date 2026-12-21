@@ -3,6 +3,18 @@
 Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões em [SemVer](https://semver.org/lang/pt-BR/).
 O contrato de dados tem versão própria (`contract_version`), ver [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
 
+## [Não lançado]
+
+### Alterado
+- Planilha: a aba Itens fica com código, produto, variação, preço, disponibilidade, validade e status;
+  página, texto impresso, evidência e ID vão para a aba Conferência. Datas em DD/MM/AAAA.
+- Gemini calibrado no PDF do case: `llm.gemini_thinking = "low"` e uma regra no prompt para preço
+  riscado e errata. O documento inteiro cai de 334 s para ~75 s, com as mesmas 105 leituras.
+- `google-genai >= 3.12`.
+
+### Corrigido
+- Conexão derrubada pelo servidor do Gemini é repetida até `max_retries`, em vez de perder a página.
+
 ## [0.3.1] - 2026-12-20
 
 Auditoria de contêiner e de código. O resultado da extração é idêntico ao da 0.3.0 nos 37 documentos.
