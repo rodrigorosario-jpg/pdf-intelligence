@@ -9,21 +9,14 @@ quais colunas têm cara de preço, acha o cabeçalho, separa blocos e colunas de
 interpreta o conteúdo. O que não tem certeza vai para conferência; o que não encontra fica marcado
 como não encontrado. **Ele nunca inventa valor para preencher um campo.**
 
-| | protótipo inicial | esta versão |
-|---|---|---|
-| documentos que quebram (29 do benchmark) | 26 | 0 |
-| F1 por item (29 documentos) | 0,159 | 0,991 |
-| preço certo sobre o gabarito (37 documentos) | — | 0,991 |
-| erro silencioso (errado e marcado como OK) | — | 0,0 |
-| armadilhas mandadas à conferência | 50% | 100% |
-| tempo médio por documento | 0,59 s | 0,88 s |
+## Por onde começar
 
-Os números vêm de `benchmarks/reports/` e são reproduzíveis (veja [Testes e benchmark](#testes-e-benchmark)).
-A leitura em layouts nunca vistos foi medida em duas rodadas cegas; os detalhes, inclusive o que
-falhou, estão em [docs/TESTING.md](docs/TESTING.md).
-
-**Resposta ao case** (discovery, onde entra a IA e onde entra a conferência humana, protótipo):
-[docs/CASE.md](docs/CASE.md).
+1. **[docs/CASE.md](docs/CASE.md)**: a resposta ao case, em 5 minutos de leitura. Discovery, desenho
+   da solução (onde entra a IA e onde entra a conferência humana) e protótipo.
+2. **[Resultado no PDF do case](#resultado-no-pdf-do-case)**: o que o protótipo extraiu do PDF de exemplo.
+3. **[Começar com Docker](#começar-com-docker)**: rodar na sua máquina em 5 passos, em Windows,
+   macOS ou Linux.
+4. **[Documentação](#documentação)**: os detalhes técnicos, para quem quiser ir mais fundo.
 
 ## Resultado no PDF do case
 
@@ -180,8 +173,6 @@ A chave nunca vai para o log nem para o repositório.
 > No plano gratuito do Google AI Studio, o Google pode usar o conteúdo enviado para melhorar os
 > produtos dele, e pessoas podem revisá-lo. Use só com documentos que podem sair da empresa.
 
-Roteiro para demonstrar ao vivo: [docs/DEMO.md](docs/DEMO.md).
-
 ## Configuração
 
 Os padrões ficam em `src/pdf_intelligence/defaults/default.toml` (limites, OCR, validação, IA) e o
@@ -196,6 +187,22 @@ PDFI_LIMITS__MAX_PAGES=100 pdf-intel extrair x.pdf      # variável de ambiente:
 Chaves desconhecidas e valores fora da faixa são recusados na carga (código de saída 2).
 
 ## Testes e benchmark
+
+O motor foi medido em 37 PDFs com gabarito, 36 sintéticos e o do case, e comparado com o protótipo
+que veio antes deste repositório:
+
+| | protótipo inicial | esta versão |
+|---|---|---|
+| documentos que quebram (29 do benchmark) | 26 | 0 |
+| F1 por item (29 documentos) | 0,159 | 0,991 |
+| preço certo sobre o gabarito (37 documentos) | — | 0,991 |
+| erro silencioso (errado e marcado como OK) | — | 0,0 |
+| armadilhas mandadas à conferência | 50% | 100% |
+| tempo médio por documento | 0,59 s | 0,88 s |
+
+Os números vêm de `benchmarks/reports/` e são reproduzíveis com os comandos abaixo.
+A leitura em layouts nunca vistos foi medida em duas rodadas cegas; os detalhes, inclusive o que
+falhou, estão em [docs/TESTING.md](docs/TESTING.md).
 
 ```bash
 python benchmarks/generate_dataset.py      # 36 PDFs sintéticos com gabarito (determinístico)
@@ -219,8 +226,6 @@ conjunto, tipo de documento e complexidade. Com `--comparar`, falha se alguma m�
 | [DECISIONS.md](docs/DECISIONS.md) | decisões técnicas e por quê |
 | [TESTING.md](docs/TESTING.md) | estratégia de testes, metodologia do benchmark e resultados |
 | [SECURITY.md](docs/SECURITY.md) | modelo de ameaça e defesas |
-| [DEMO.md](docs/DEMO.md) | roteiro para demonstrar ao vivo, com plano B sem internet |
-| [DIAGNOSTICO.md](docs/DIAGNOSTICO.md) | diagnóstico do protótipo que deu origem a este projeto |
 
 ## Limitações conhecidas
 

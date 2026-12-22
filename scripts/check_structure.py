@@ -20,7 +20,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 REQUIRED = (
     "README.md",
-    "CHANGELOG.md",
     "pyproject.toml",
     "requirements-lock.txt",
     "requirements-runtime.txt",
