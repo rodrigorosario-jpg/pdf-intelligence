@@ -39,7 +39,56 @@ riscado, página escaneada e quadro de errata. Sem IA, o motor leva menos de 2 s
 A planilha entregue tem, na aba **Itens**, código, produto, variação, preço, disponibilidade,
 validade e status. Página, texto impresso e evidência ficam na aba **Conferência** e no JSON.
 
-## Começar
+## Começar com Docker
+
+O caminho mais simples. Só o Docker é necessário: Python e Tesseract já vêm na imagem.
+
+1. **Abra o Docker.** No Mac, abra o app Docker e espere a baleia na barra de menus parar de
+   piscar. O Docker está pronto quando `docker ps` responde sem erro.
+2. **Entre na pasta do projeto.** Todos os comandos rodam dela. Fora dela, o Docker responde
+   `no configuration file provided`.
+   ```bash
+   git clone https://github.com/rodrigorosario-jpg/pdf-intelligence
+   cd pdf-intelligence
+   docker compose build                  # só na primeira vez, alguns minutos
+   ```
+3. **Coloque o PDF em `entrada/`.** É a única pasta que o contêiner enxerga.
+   ```bash
+   mkdir -p entrada saida
+   cp ~/Downloads/tabela.pdf entrada/
+   ```
+4. **Extraia.** Dentro do contêiner, a pasta `entrada/` aparece como `/dados/entrada/` e a pasta
+   `saida/` como `/dados/saida/`.
+   ```bash
+   docker compose run --rm extrator extrair /dados/entrada/tabela.pdf --saida /dados/saida
+   # com o PDF do case: 105 itens, 101 OK, 4 para conferir, 0 valores sem item
+   ```
+5. **Abra a planilha** `saida/tabela.xlsx` (no Mac: `open saida/tabela.xlsx`). O JSON com o
+   contrato completo fica ao lado.
+
+Para uma pasta inteira, um processo isolado por PDF:
+
+```bash
+docker compose run --rm extrator lote /dados/entrada --saida /dados/saida --isolar
+```
+
+**Com IA (opcional).** Crie o `.env` com a chave (`cp .env.example .env` e preencha
+`GEMINI_API_KEY`) e use o serviço `extrator-ia`:
+
+```bash
+docker compose run --rm extrator-ia extrair  /dados/entrada/tabela.pdf --ia gemini --saida /dados/saida
+docker compose run --rm extrator-ia comparar /dados/entrada/tabela.pdf --ia gemini --saida /dados/saida/comparacao
+```
+
+O `extrair` chama a IA só nas páginas com dúvida. O `comparar` faz as duas leituras em todas as
+páginas e mostra, por página, quantos itens batem. Se todas as páginas falharem com
+`Sem resposta do Gemini: ConnectError`, a máquina está sem conexão com o Google (Wi-Fi, VPN, saída do
+repouso). A leitura sem IA sai completa mesmo assim; confira a rede e rode de novo.
+
+O serviço `extrator` roda sem rede, com sistema de arquivos só de leitura, sem privilégios e com
+limite de memória (veja `docker-compose.yml`). O `extrator-ia` é o único que tem rede e recebe o `.env`.
+
+## Começar sem Docker
 
 Requisitos: Python 3.11 ou mais novo e o Tesseract com o idioma português.
 
@@ -79,21 +128,6 @@ Um PDF inválido não derruba o lote: ele vai para `saida/falhas.json` e os outr
 
 Códigos de saída: `0` ok, `1` algum documento falhou, `2` configuração inválida, `3` documento lido
 sem nenhum item (não é tratado como sucesso).
-
-### Com Docker
-
-```bash
-mkdir -p entrada saida && cp meus_pdfs/*.pdf entrada/
-docker compose run --rm extrator lote /dados/entrada --saida /dados/saida --isolar
-```
-
-O contêiner roda sem rede, com sistema de arquivos só de leitura, sem privilégios e com limite de
-memória (veja `docker-compose.yml`). A segunda leitura com IA precisa de rede e da chave; ela fica num
-serviço separado, que é o único a receber o `.env`:
-
-```bash
-docker compose run --rm extrator-ia extrair /dados/entrada/tabela.pdf --ia gemini --saida /dados/saida
-```
 
 ### Segunda leitura com IA (opcional): Claude ou Gemini
 
