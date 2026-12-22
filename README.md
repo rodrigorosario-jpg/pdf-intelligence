@@ -41,30 +41,50 @@ validade e status. Página, texto impresso e evidência ficam na aba **Conferên
 
 ## Começar com Docker
 
-O caminho mais simples. Só o Docker é necessário: Python e Tesseract já vêm na imagem.
+O caminho mais simples, e o mesmo em **Windows, macOS e Linux**.
 
-1. **Abra o Docker.** No Mac, abra o app Docker e espere a baleia na barra de menus parar de
-   piscar. O Docker está pronto quando `docker ps` responde sem erro.
-2. **Entre na pasta do projeto.** Todos os comandos rodam dela. Fora dela, o Docker responde
-   `no configuration file provided`.
+**Por que empacotado.** O motor vai pronto numa imagem Docker, com tudo de que precisa para ler um
+PDF: o Python, as bibliotecas nas versões travadas por hash (`requirements-runtime.txt`), o
+Tesseract com o idioma português e uma base fixada por digest. Nada é instalado na máquina de quem
+usa, e o resultado não depende do que já existe nela. O mesmo PDF dá a mesma planilha num notebook
+Windows, num Mac ou num servidor Linux, e o que foi medido aqui é o que roda lá. O CI constrói e
+testa a imagem para processadores Intel/AMD e ARM (Apple Silicon).
+
+Só o Docker é necessário. Os comandos `docker compose` são idênticos nos três sistemas; muda só o
+jeito de copiar e abrir arquivos, indicado abaixo.
+
+1. **Instale e abra o Docker.** No Windows e no Mac, instale o
+   [Docker Desktop](https://www.docker.com/products/docker-desktop/) (no Windows, ele usa o WSL 2,
+   que o instalador configura). Abra o app e espere ele terminar de iniciar. No Linux, basta o
+   Docker Engine com o plugin Compose. O Docker está pronto quando `docker ps` responde sem erro.
+2. **Entre na pasta do projeto**, no terminal (PowerShell no Windows, Terminal no Mac e no Linux).
+   Todos os comandos rodam dela. Fora dela, o Docker responde `no configuration file provided`.
+   Sem Git, baixe o ZIP pelo botão **Code > Download ZIP** do GitHub e descompacte.
    ```bash
    git clone https://github.com/rodrigorosario-jpg/pdf-intelligence
    cd pdf-intelligence
    docker compose build                  # só na primeira vez, alguns minutos
    ```
 3. **Coloque o PDF em `entrada/`.** É a única pasta que o contêiner enxerga.
+   ```powershell
+   # Windows (PowerShell)
+   mkdir entrada, saida
+   copy $HOME\Downloads\tabela.pdf entrada\
+   ```
    ```bash
+   # macOS e Linux
    mkdir -p entrada saida
    cp ~/Downloads/tabela.pdf entrada/
    ```
 4. **Extraia.** Dentro do contêiner, a pasta `entrada/` aparece como `/dados/entrada/` e a pasta
-   `saida/` como `/dados/saida/`.
+   `saida/` como `/dados/saida/`. Esses caminhos usam `/` também no Windows, porque são do contêiner.
    ```bash
    docker compose run --rm extrator extrair /dados/entrada/tabela.pdf --saida /dados/saida
    # com o PDF do case: 105 itens, 101 OK, 4 para conferir, 0 valores sem item
    ```
-5. **Abra a planilha** `saida/tabela.xlsx` (no Mac: `open saida/tabela.xlsx`). O JSON com o
-   contrato completo fica ao lado.
+5. **Abra a planilha** `saida/tabela.xlsx`: `start saida\tabela.xlsx` no Windows,
+   `open saida/tabela.xlsx` no Mac ou pelo gerenciador de arquivos. O JSON com o contrato completo
+   fica ao lado.
 
 Para uma pasta inteira, um processo isolado por PDF:
 
@@ -72,8 +92,8 @@ Para uma pasta inteira, um processo isolado por PDF:
 docker compose run --rm extrator lote /dados/entrada --saida /dados/saida --isolar
 ```
 
-**Com IA (opcional).** Crie o `.env` com a chave (`cp .env.example .env` e preencha
-`GEMINI_API_KEY`) e use o serviço `extrator-ia`:
+**Com IA (opcional).** Crie o `.env` com a chave (`copy .env.example .env` no Windows,
+`cp .env.example .env` no Mac e no Linux, e preencha `GEMINI_API_KEY`) e use o serviço `extrator-ia`:
 
 ```bash
 docker compose run --rm extrator-ia extrair  /dados/entrada/tabela.pdf --ia gemini --saida /dados/saida
@@ -90,7 +110,8 @@ limite de memória (veja `docker-compose.yml`). O `extrator-ia` é o único que 
 
 ## Começar sem Docker
 
-Requisitos: Python 3.11 ou mais novo e o Tesseract com o idioma português.
+Requisitos: Python 3.11 ou mais novo e o Tesseract com o idioma português. O CI testa esse caminho
+no Linux; no Windows, prefira o Docker.
 
 ```bash
 # Ubuntu/Debian
