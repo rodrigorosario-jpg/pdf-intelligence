@@ -67,7 +67,8 @@ onde saiu.
 
 **A IA entra como segunda opinião, não como fonte.** Por padrão, ela só é chamada nas páginas em
 que o motor teve dúvida: nenhum item encontrado, valor sem produto ou OCR com baixa confiança. As
-duas leituras são comparadas item a item. Quando concordam, a confiança sobe. Quando discordam, o
+duas leituras são comparadas item a item. Quando concordam, vale a leitura do motor, que aponta o
+lugar do preço no PDF. Quando discordam, ou quando só uma das duas acha o item, o
 item vai para a conferência humana. A IA nunca decide um preço sozinha. Os motivos estão em
 [DECISIONS.md](DECISIONS.md), D8 e D13: custo por página, rastreabilidade do preço e não deixar um
 documento malicioso ditar o valor.
@@ -98,7 +99,7 @@ condições gerais, e o JSON leva o contrato completo.
 Resultado no PDF do case (5 páginas: grade, cartões com preço riscado, página escaneada e errata):
 
 - **105 itens** em menos de 2 s, sem IA. São 101 OK e 4 para conferir, cada um com o motivo.
-  Conferi os 105 item a item contra o PDF.
+  Os 105 foram comparados item a item com o PDF.
 - Com o Gemini relendo as 5 páginas, as **105 leituras batem** com as do motor, em ~75 s.
 - No benchmark de 37 documentos com gabarito: preço certo em 99,1% e erro silencioso 0.
 
