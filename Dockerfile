@@ -22,7 +22,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     OMP_THREAD_LIMIT=1 \
     PATH=/opt/venv/bin:$PATH
-RUN apt-get update \
+# HTTPS e limite de espera: em algumas redes o download por HTTP (porta 80) trava sem dar erro.
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+    && printf 'Acquire::Retries "5";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' > /etc/apt/apt.conf.d/80-rede \
+    && apt-get update \
     && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-por \
     && rm -rf /var/lib/apt/lists/* \
     && /usr/local/bin/python -m pip uninstall --yes --root-user-action ignore pip \
