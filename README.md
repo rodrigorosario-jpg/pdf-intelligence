@@ -22,6 +22,9 @@ Os números vêm de `benchmarks/reports/` e são reproduzíveis (veja [Testes e 
 A leitura em layouts nunca vistos foi medida em duas rodadas cegas; os detalhes, inclusive o que
 falhou, estão em [docs/TESTING.md](docs/TESTING.md).
 
+**Resposta ao case** (discovery, onde entra a IA e onde entra a conferência humana, protótipo):
+[docs/CASE.md](docs/CASE.md).
+
 ## Resultado no PDF do case
 
 O PDF de exemplo do case tem 5 páginas com layouts diferentes: tabela em grade, cartões com preço
@@ -209,6 +212,7 @@ conjunto, tipo de documento e complexidade. Com `--comparar`, falha se alguma m�
 
 | documento | conteúdo |
 |---|---|
+| [CASE.md](docs/CASE.md) | resposta ao case: discovery, desenho da solução e protótipo |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | camadas, módulos, dependências e como estender |
 | [PIPELINE.md](docs/PIPELINE.md) | o que acontece com um PDF, passo a passo |
 | [DATA_CONTRACT.md](docs/DATA_CONTRACT.md) | o contrato de saída, campo a campo, e a política de versão |
