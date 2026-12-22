@@ -79,7 +79,9 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install pip-audit
-      - run: pip-audit -r requirements-lock.txt --strict
+      # GHSA-rr9w-vmjp-9cg9 (Pillow 13.0.0, sem versão corrigida): falha só no ImageMath com TIFF
+      # adulterado; o motor não usa ImageMath nem abre TIFF. Remover quando sair a correção.
+      - run: pip-audit -r requirements-lock.txt --strict --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   benchmark:
     name: Benchmark sem regressão

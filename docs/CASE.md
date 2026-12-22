@@ -6,9 +6,12 @@ produto, variação e preço. Este documento responde às três, nessa ordem.
 
 ## 1. Discovery
 
-O processo de hoje: chega uma tabela de preço de fornecedor em PDF, alguém lê, digita ou copia os
+O processo típico: chega uma tabela de preço de fornecedor em PDF, alguém lê, digita ou copia os
 preços para o sistema e, às vezes, outra pessoa confere. O discovery serve para saber quanto isso
 custa, onde erra e o que uma solução precisa garantir para ser adotada.
+
+O case não traz dados do processo real. Por isso, o que segue é o plano do discovery: quem ouvir,
+o que perguntar e o que medir. Os números saem dessas entrevistas e medições, não de suposição.
 
 ### Quem entrevistar
 

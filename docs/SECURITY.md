@@ -22,7 +22,7 @@ de propósito ou carregar texto escrito para enganar um modelo de IA.
 | vazamento de conteúdo em log | logs só com ids, contagens, tempos, páginas e tipos de erro; nunca texto do documento | `core/observability.py` | `test_logs_have_ids_but_no_document_content` |
 | credenciais no código | só por variável de ambiente (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`), arquivo `.env` local ou `ant auth login`; `.env` no `.gitignore`; `.env.example` sem valor; o leitor do `.env` devolve só os nomes, nunca os valores, para o log; o CI procura padrões de chave da Anthropic, do Google, da AWS e do GitHub | `core/config.py`, `scripts/check_structure.py` | `test_env_file_does_not_override_and_returns_only_names`, CI |
 | documento enviado a um provedor de IA | a IA é opcional e desligada por padrão. No plano gratuito do Google AI Studio o conteúdo pode ser usado pelo Google e revisado por pessoas: só para documentos que podem sair da empresa. Para tabelas reais, plano pago ou contrato com retenção definida | `extraction/gemini.py` | — |
-| dependência vulnerável | versões travadas em `requirements-lock.txt` e `pip-audit --strict` no CI | `.github/workflows/ci.yml` | CI |
+| dependência vulnerável | versões travadas em `requirements-lock.txt` e `pip-audit --strict` no CI. Exceção: GHSA-rr9w-vmjp-9cg9 (Pillow 13.0.0, ainda sem correção), que afeta só o `ImageMath` com TIFF adulterado, que o motor não usa | `.github/workflows/ci.yml` | CI |
 
 ## Injeção de instruções
 
